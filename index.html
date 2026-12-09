@@ -325,7 +325,57 @@
         background: #eef1f7;
         color: #6b7690;
       }
+      select {
+        min-height: 40px;
+        max-width: 100%;
+        padding: 8px 12px;
+        font-size: 15px;
+        border: 1.5px solid var(--bd);
+        border-radius: 12px;
+        background: #fbfcfe;
+      }
+      .tools {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      .tools input {
+        flex: 1;
+        margin: 0;
+      }
+      .bulan {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+        margin: 18px 2px 10px;
+        padding: 7px 14px;
+        background: var(--lav);
+        color: var(--lavT);
+        border-radius: 12px;
+        font-weight: 600;
+      }
+      .bulan small {
+        font-weight: 400;
+      }
+      .halaman {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 6px 0 14px;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
       @media (max-width: 600px) {
+        .tools {
+          flex-direction: column;
+          align-items: stretch;
+        }
         main {
           padding: 12px 10px 32px;
         }
@@ -357,7 +407,7 @@
     <main id="app"><p class="mu">Memuat…</p></main>
     <script>
       // Ganti dengan URL Web App dari Apps Script (lihat README)
-      const API_URL = 'https://script.google.com/macros/s/AKfycbxufRJzUypHhHS_wgQqFCHDuU4UY62gwz2DcT0Z7mtiuwcCccxrIpJ18V4umhsU4Uog/exec';
+      const API_URL = 'GANTI_DENGAN_URL_WEB_APP';
 
       const app = document.getElementById('app');
       // Mengganti seluruh isi halaman. Array diratakan dan nilai null/false dibuang dulu, sebab replaceChildren akan menampilkannya sebagai teks.
@@ -372,7 +422,18 @@
         tampilProfil = false,
         profil = null,
         jumlahAksiBerjalan = 0,
-        komentarTerbuka = {};
+        komentarTerbuka = {},
+        kataCari = '',
+        urutan = 'tanggalNaik',
+        halaman = 1;
+      const BATAS_PER_HALAMAN = 10;
+      const OPSI_URUTAN = [
+        ['tanggalNaik', 'Tanggal: terdekat dulu'],
+        ['tanggalTurun', 'Tanggal: terjauh dulu'],
+        ['namaAZ', 'Nama kegiatan A–Z'],
+        ['progres', 'Progres tertinggi'],
+        ['dibuat', 'Terakhir dibuat'],
+      ];
       try {
         penggunaAktif = JSON.parse(localStorage.getItem('pk_user'));
       } catch (e) {}
@@ -471,7 +532,8 @@
       }
       async function segarkanData() {
         if (jumlahAksiBerjalan || !penggunaAktif || document.hidden || tampilForm || tampilProfil) return;
-        if ([...app.querySelectorAll('input:not([type=checkbox]),textarea')].some(e => e.value))
+        if (document.activeElement && document.activeElement.classList.contains('kolom-cari')) return; // sedang mengetik pencarian
+        if ([...app.querySelectorAll('input:not([type=checkbox]):not(.kolom-cari),textarea')].some(e => e.value))
           return; // jangan hapus ketikan yang sedang diisi
         try {
           const d = await panggilApi('list');
@@ -1222,6 +1284,41 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}th,td{te
         );
       }
 
+      // Kunci bulan (yyyy-MM) dari tanggal kegiatan; string kosong bila tanggal belum ditentukan.
+      const kunciBulan = k => (k.tanggal || '').slice(0, 7);
+      const namaBulan = kunci =>
+        kunci
+          ? new Date(kunci + '-01T00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
+          : 'Tanggal belum ditentukan';
+      // Cocok bila kata pencarian (huruf kecil) ada di judul, lokasi, keterangan, pembuat, atau teks salah satu tugasnya.
+      function cocokPencarian(k, kata) {
+        if (!kata) return true;
+        const sasaran = [k.judul, k.lokasi, k.deskripsi, k.pembuat].concat(
+          data.tugas.filter(t => t.kegiatanId === k.id).map(t => t.teks),
+        );
+        return sasaran.some(s => String(s || '').toLowerCase().includes(kata));
+      }
+      // Pembanding untuk sort: kegiatan dikelompokkan per bulan (tanpa tanggal selalu paling akhir),
+      // lalu di dalam satu bulan diurutkan sesuai pilihan pengguna.
+      function bandingkanKegiatan(a, b) {
+        const bulanA = kunciBulan(a.k),
+          bulanB = kunciBulan(b.k);
+        if (bulanA !== bulanB) {
+          if (!bulanA) return 1;
+          if (!bulanB) return -1;
+          return urutan === 'tanggalTurun' ? bulanB.localeCompare(bulanA) : bulanA.localeCompare(bulanB);
+        }
+        const rasio = x => (x.jumlahTugas ? x.jumlahSelesai / x.jumlahTugas : 0);
+        const poinUtama = {
+          tanggalNaik: () => (a.k.tanggal || '').localeCompare(b.k.tanggal || ''),
+          tanggalTurun: () => (b.k.tanggal || '').localeCompare(a.k.tanggal || ''),
+          namaAZ: () => 0,
+          progres: () => rasio(b) - rasio(a),
+          dibuat: () => (Number(b.k.dibuat) || 0) - (Number(a.k.dibuat) || 0),
+        }[urutan]();
+        return poinUtama || a.k.judul.localeCompare(b.k.judul, 'id');
+      }
+
       // Menggambar ulang seluruh tampilan sambil mempertahankan posisi gulir.
       function gambarUlang() {
         const y = window.scrollY;
@@ -1231,14 +1328,105 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}th,td{te
       function tampilkanHalamanUtama() {
         const all = data.kegiatan.map(k => ({ k, ...hitungStatus(k) })),
           hitungPerStatus = i => all.filter(x => x.status === i).length;
-        const list = all
-          .filter(
-            x =>
-              tab === 'semua' ||
-              (tab === 'belum' ? x.status === 0 : tab === 'berjalan' ? x.status === 1 : x.status === 2),
-          )
-          .sort((a, b) => (a.k.tanggal || '9999').localeCompare(b.k.tanggal || '9999'))
-          .map(x => x.k);
+        // Wadah daftar diisi ulang sendiri saat mencari/mengurutkan/pindah halaman, sehingga kolom cari tidak ikut terhapus dan fokusnya tetap.
+        const wadahDaftar = buatElemen('div');
+        const isiDaftar = () => {
+          const kata = kataCari.trim().toLowerCase();
+          const hasil = all
+            .filter(
+              x =>
+                (tab === 'semua' ||
+                  (tab === 'belum' ? x.status === 0 : tab === 'berjalan' ? x.status === 1 : x.status === 2)) &&
+                cocokPencarian(x.k, kata),
+            )
+            .sort(bandingkanKegiatan);
+          const totalHalaman = Math.max(1, Math.ceil(hasil.length / BATAS_PER_HALAMAN));
+          if (halaman > totalHalaman) halaman = totalHalaman;
+          if (halaman < 1) halaman = 1;
+          const awal = (halaman - 1) * BATAS_PER_HALAMAN,
+            tampil = hasil.slice(awal, awal + BATAS_PER_HALAMAN),
+            isi = [];
+          if (!hasil.length) {
+            isi.push(
+              buatElemen(
+                'div',
+                { class: 'card mu' },
+                kata ? 'Tidak ada kegiatan yang cocok dengan “' + kataCari.trim() + '”.' : 'Belum ada kegiatan.',
+              ),
+            );
+          } else {
+            isi.push(
+              buatElemen(
+                'div',
+                { class: 'mu', style: 'margin:4px 2px' },
+                'Menampilkan ' + (awal + 1) + '–' + (awal + tampil.length) + ' dari ' + hasil.length + ' kegiatan',
+              ),
+            );
+            let bulanSebelumnya = null;
+            tampil.forEach((x, i) => {
+              const bulan = kunciBulan(x.k);
+              if (bulan !== bulanSebelumnya) {
+                const lanjutan = i === 0 && awal > 0 && kunciBulan(hasil[awal - 1].k) === bulan;
+                isi.push(
+                  buatElemen(
+                    'div',
+                    { class: 'bulan' },
+                    buatElemen('span', {}, namaBulan(bulan) + (lanjutan ? ' (lanjutan)' : '')),
+                    buatElemen('small', {}, hasil.filter(y => kunciBulan(y.k) === bulan).length + ' kegiatan'),
+                  ),
+                );
+                bulanSebelumnya = bulan;
+              }
+              isi.push(kartuKegiatan(x.k));
+            });
+            if (totalHalaman > 1) {
+              const pindah = n => {
+                halaman = n;
+                isiDaftar();
+                wadahDaftar.scrollIntoView({ block: 'start' });
+              };
+              isi.push(
+                buatElemen(
+                  'div',
+                  { class: 'halaman' },
+                  buatElemen('button', { disabled: halaman <= 1, onclick: () => pindah(halaman - 1) }, '‹ Sebelumnya'),
+                  buatElemen('span', { class: 'mu' }, 'Halaman ' + halaman + ' dari ' + totalHalaman),
+                  buatElemen('button', { disabled: halaman >= totalHalaman, onclick: () => pindah(halaman + 1) }, 'Berikutnya ›'),
+                ),
+              );
+            }
+          }
+          wadahDaftar.replaceChildren(...isi);
+        };
+        const alatCari = buatElemen(
+          'div',
+          { class: 'tools' },
+          buatElemen('input', {
+            class: 'kolom-cari',
+            type: 'search',
+            placeholder: '🔍 Cari kegiatan, lokasi, atau tugas…',
+            autocomplete: 'off',
+            value: kataCari,
+            oninput: e => {
+              kataCari = e.target.value;
+              halaman = 1;
+              isiDaftar();
+            },
+          }),
+          buatElemen(
+            'select',
+            {
+              'aria-label': 'Urutkan kegiatan',
+              onchange: e => {
+                urutan = e.target.value;
+                halaman = 1;
+                isiDaftar();
+              },
+            },
+            OPSI_URUTAN.map(([nilai, label]) => buatElemen('option', { value: nilai, selected: nilai === urutan }, label)),
+          ),
+        );
+        isiDaftar();
         const kotakStatistik = (n, l, bg, fg) =>
           buatElemen(
             'div',
@@ -1333,6 +1521,7 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}th,td{te
                   class: tab === k ? 'on' : '',
                   onclick: () => {
                     tab = k;
+                    halaman = 1;
                     gambarUlang();
                   },
                 },
@@ -1341,7 +1530,8 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}th,td{te
             ),
           ),
           tampilForm && formKegiatanBaru(),
-          list.length ? list.map(kartuKegiatan) : buatElemen('div', { class: 'card mu' }, 'Belum ada kegiatan.'),
+          alatCari,
+          wadahDaftar,
         );
       }
 
