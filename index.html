@@ -55,14 +55,14 @@ button.x{background:var(--pink);color:var(--pinkT);min-height:34px;padding:4px 1
 <main id="app"><p class="mu">Memuat…</p></main>
 <script>
 // === ISI DENGAN URL WEB APP APPS SCRIPT ANDA (lihat README) ===
-const API_URL = 'https://script.google.com/macros/s/AKfycbx1RR4zyicRWhHHAFtkoCKGd0rL1cA2u8heb1BHL5BHbitW7KxJ-d8uQFDYKGehDCUV/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxKsmSO3V6tfA1a8tj1-Mq-Y__hfObNCzCvQSpsKm2_j5Qz2P-DKPZq1u4myyjus_nH/exec';
 
 const app = document.getElementById('app');
 // replaceChildren bawaan mengubah array/false menjadi teks; ratakan dan buang nilai kosong dulu
 function mount(...k) { app.replaceChildren(...k.flat().filter(c => c != null && c !== false)); }
 let me = null, data = {kegiatan: [], tugas: [], pengguna: 0}, tab = 'semua', showForm = false, showReport = false, busy = 0;
 try { me = JSON.parse(localStorage.getItem('pk_user')); } catch (e) {}
-if (!me || !me.nip) me = null;
+if (!me || !me.nip || !me.token) me = null; // sesi lama tanpa token = harus masuk ulang
 const store = u => { try { u ? localStorage.setItem('pk_user', JSON.stringify(u)) : localStorage.removeItem('pk_user'); } catch (e) {} };
 const toast = m => { const t = document.getElementById('toast'); t.textContent = m; t.style.display = m ? 'block' : 'none'; };
 
@@ -83,10 +83,10 @@ async function api(action, extra) {
   let j;
   try {
     const r = await fetch(API_URL, {method: 'POST', headers: {'Content-Type': 'text/plain'},
-      body: JSON.stringify({action, nip: me && me.nip, ...extra})});
+      body: JSON.stringify({action, nip: me && me.nip, token: me && me.token, ...extra})});
     j = await r.json();
   } catch (e) { throw new Error('Tidak dapat terhubung ke server. Periksa internet dan API_URL, serta pastikan Web App di-deploy dengan akses "Anyone".'); }
-  if (j.error) { if (/belum terdaftar/.test(j.error) && me) { me = null; store(null); } throw new Error(j.error); }
+  if (j.error) { if (/Sesi berakhir/.test(j.error) && me) { me = null; store(null); } throw new Error(j.error); }
   return j;
 }
 let queue = Promise.resolve();
@@ -169,17 +169,34 @@ function reportPanel() {
       h('button', {onclick: () => { showReport = false; render(); }}, 'Tutup')));
 }
 
-function renderRegister() {
-  const n = h('input', {placeholder: 'Nama lengkap', autocomplete: 'name'}), p = h('input', {placeholder: 'NIP', inputMode: 'numeric'}), err = h('p', {class: 'mu'});
+function renderRegister(mode = 'masuk') {
+  const judul = {masuk: 'Masuk', daftar: 'Daftar Akun Baru', lama: 'Buat PIN untuk Akun Lama'}[mode];
+  const ph = {placeholder: '', autocomplete: 'off'};
+  const n = h('input', {placeholder: 'Nama lengkap', autocomplete: 'name'});
+  const nip = h('input', {placeholder: 'NIP', inputMode: 'numeric', autocomplete: 'off'});
+  const pin = h('input', {placeholder: mode === 'masuk' ? 'PIN' : 'Buat PIN (minimal 4 digit)', type: 'password', inputMode: 'numeric', maxLength: 12, autocomplete: mode === 'masuk' ? 'current-password' : 'new-password'});
+  const pin2 = h('input', {placeholder: 'Ulangi PIN', type: 'password', inputMode: 'numeric', maxLength: 12, autocomplete: 'new-password'});
+  const err = h('p', {class: 'mu'});
   const go = async () => {
+    const pv = pin.value.trim();
+    if (mode !== 'masuk') {
+      if (!/^\d{4,12}$/.test(pv)) { err.textContent = 'PIN minimal 4 digit angka.'; return; }
+      if (pv !== pin2.value.trim()) { err.textContent = 'Ulangi PIN tidak sama.'; return; }
+    }
     err.textContent = 'Memproses…';
-    try { const j = await api('register', {nama: n.value, nip: p.value}); me = j.user; store(me); data = await api('list'); render(); }
-    catch (e) { err.textContent = e.message; }
+    try {
+      const j = await api({masuk: 'login', daftar: 'register', lama: 'claimPin'}[mode], {nama: n.value, nip: nip.value, pin: pv});
+      me = j.user; store(me); data = await api('list'); render();
+    } catch (e) { err.textContent = e.message; }
   };
-  [n, p].forEach(i => i.addEventListener('keydown', e => e.key === 'Enter' && go()));
-  mount(h('div', {class: 'card'}, h('h1', {}, 'Daftar / Masuk'),
-    h('p', {class: 'mu'}, 'Pengguna baru mengisi nama dan NIP. Jika NIP sudah terdaftar, Anda langsung masuk.'), n, p, err,
-    h('button', {class: 'p', onclick: go}, 'Lanjut')));
+  const fields = mode === 'masuk' ? [n, pin] : [n, nip, pin, pin2];
+  fields.forEach(i => i.addEventListener('keydown', e => e.key === 'Enter' && go()));
+  const tab = (m, l) => h('button', {class: mode === m ? 'on' : '', onclick: () => renderRegister(m)}, l);
+  mount(h('div', {class: 'card'}, h('h1', {}, judul),
+    mode !== 'lama' && h('div', {class: 'tabs', style: 'margin-top:12px'}, tab('masuk', 'Masuk'), tab('daftar', 'Daftar')),
+    h('p', {class: 'mu'}, mode === 'masuk' ? 'Masuk dengan Nama dan PIN Anda.' : mode === 'daftar' ? 'Isi Nama, NIP, lalu buat PIN (minimal 4 digit angka). Ingat PIN Anda; untuk masuk berikutnya cukup Nama dan PIN.' : 'Untuk akun yang terdaftar sebelum ada PIN: isi Nama dan NIP yang terdaftar, lalu buat PIN.'),
+    fields, err, h('button', {class: 'p', onclick: go}, mode === 'masuk' ? 'Masuk' : mode === 'daftar' ? 'Daftar' : 'Simpan PIN'),
+    h('p', {class: 'mu', style: 'margin-top:12px'}, mode === 'lama' ? h('a', {href: '#', onclick: e => { e.preventDefault(); renderRegister('masuk'); }}, '← Kembali') : h('a', {href: '#', onclick: e => { e.preventDefault(); renderRegister('lama'); }}, 'Akun lama (belum punya PIN)? Buat PIN'))));
 }
 
 function card(k) {
@@ -225,7 +242,7 @@ function renderMain() {
   mount(
     h('div', {class: 'top'}, h('div', {}, h('h1', {}, '🗓 Penyusun Kegiatan'),
       h('div', {class: 'mu'}, me.nama + ' · NIP ' + me.nip + ' · ' + data.pengguna + ' pengguna · ',
-        h('a', {href: '#', onclick: e => { e.preventDefault(); store(null); me = null; render(); }}, 'Keluar'))),
+        h('a', {href: '#', onclick: e => { e.preventDefault(); api('logout').catch(() => {}); store(null); me = null; render(); }}, 'Keluar'))),
       h('div', {class: 'acts'}, h('button', {class: 'l', onclick: () => { showReport = !showReport; render(); }}, '📄 Laporan'),
         h('button', {class: 'p', onclick: () => { showForm = true; render(); }}, '+ Kegiatan'))),
     h('div', {class: 'stats'}, chip(all.length, 'Total kegiatan', '#ebe3f7', '#7459a8'), chip(c(0), 'Belum berjalan', '#fde6d8', '#b46a3c'),
