@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Penyusun Kegiatan Bidang Bangkom</title>
+<title>Penyusun Kegiatan</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{color-scheme:light;--bg1:#eef4fb;--bg2:#f9f1f7;--card:#fffffff2;--tx:#44506a;--mu:#8a94a8;--bd:#e6ebf4;
@@ -42,6 +42,11 @@ button.x{background:var(--pink);color:var(--pinkT);min-height:34px;padding:4px 1
 .add{display:flex;gap:8px;margin-top:10px}.add input{margin:0}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
 #toast{display:none;position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#44506a;color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;z-index:9;box-shadow:var(--sh)}
+.kb{background:none;border:0;min-height:0;padding:2px 0;color:var(--blueT);font-size:13px}
+.c{background:#f4f7fc;border-radius:10px;padding:6px 10px;margin:4px 0;font-size:13.5px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.c small{color:var(--mu)}
+.note{background:var(--lav);color:var(--lavT);border-radius:12px;padding:8px 12px;font-size:13px;margin-top:12px}
+.own{background:var(--blue);color:var(--blueT)}.oth{background:#eef1f7;color:#6b7690}
 @media(max-width:600px){
  main{padding:12px 10px 32px}.card{padding:14px;border-radius:16px}
  .row{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}
@@ -55,12 +60,12 @@ button.x{background:var(--pink);color:var(--pinkT);min-height:34px;padding:4px 1
 <main id="app"><p class="mu">Memuat…</p></main>
 <script>
 // === ISI DENGAN URL WEB APP APPS SCRIPT ANDA (lihat README) ===
-const API_URL = 'https://script.google.com/macros/s/AKfycbxKsmSO3V6tfA1a8tj1-Mq-Y__hfObNCzCvQSpsKm2_j5Qz2P-DKPZq1u4myyjus_nH/exec';
+const API_URL = 'GANTI_DENGAN_URL_WEB_APP';
 
 const app = document.getElementById('app');
 // replaceChildren bawaan mengubah array/false menjadi teks; ratakan dan buang nilai kosong dulu
 function mount(...k) { app.replaceChildren(...k.flat().filter(c => c != null && c !== false)); }
-let me = null, data = {kegiatan: [], tugas: [], pengguna: 0}, tab = 'semua', showForm = false, showReport = false, busy = 0;
+let me = null, data = {kegiatan: [], tugas: [], pengguna: 0}, tab = 'semua', showForm = false, showReport = false, showProfil = false, profil = null, busy = 0, openKom = {};
 try { me = JSON.parse(localStorage.getItem('pk_user')); } catch (e) {}
 if (!me || !me.nip || !me.token) me = null; // sesi lama tanpa token = harus masuk ulang
 const store = u => { try { u ? localStorage.setItem('pk_user', JSON.stringify(u)) : localStorage.removeItem('pk_user'); } catch (e) {} };
@@ -98,7 +103,7 @@ function act(action, extra) { // aksi diproses berurutan agar hasil tidak saling
   return queue;
 }
 async function refresh() {
-  if (busy || !me || document.hidden || showForm) return;
+  if (busy || !me || document.hidden || showForm || showProfil) return;
   if ([...app.querySelectorAll('input:not([type=checkbox]),textarea')].some(e => e.value)) return; // jangan hapus ketikan
   try { const d = await api('list'); if (!busy) { data = d; render(); } } catch (e) { if (!me) render(); }
 }
@@ -126,7 +131,7 @@ function buildReport(auto) {
   const item = x => `<div class="it"><h3>${esc(x.k.judul)} <span class="bd b${x.st}">${ST[x.st]}</span></h3>
   <p class="mt">📅 ${esc(fmt(x.k.tanggal))} &nbsp;·&nbsp; 📍 ${esc(x.k.lokasi || '-')}</p>${x.k.deskripsi ? `<p>${esc(x.k.deskripsi)}</p>` : ''}
   <p class="mt">Progres: ${x.d} dari ${x.n} tugas selesai${x.st > 0 && x.n > x.d ? ` <b style="color:#b46a3c">· ${x.n - x.d} tugas belum selesai</b>` : ''}${x.n && x.d === x.n ? ' <b style="color:#3b8a67">· semua tugas tuntas</b>' : ''}</p>
-  ${x.n ? `<table><tr><th>Tugas</th><th>Status</th><th>Dikerjakan oleh</th></tr>${x.t.map(t => `<tr><td>${esc(t.teks)}</td><td>${t.selesai ? 'Sudah' : 'Belum'}</td><td>${t.selesai ? esc(t.nama + ' (NIP ' + t.nip + '), ' + fmtT(t.waktu)) : '-'}</td></tr>`).join('')}</table>` : '<p class="mt">Belum ada tugas.</p>'}</div>`;
+  ${x.n ? `<table><tr><th>Tugas</th><th>Status</th><th>Dikerjakan oleh</th><th>Komentar</th></tr>${x.t.map(t => `<tr><td>${esc(t.teks)}</td><td>${t.selesai ? 'Sudah' : 'Belum'}</td><td>${t.selesai ? esc(t.nama + ' (NIP ' + t.nip + '), ' + fmtT(t.waktu)) : '-'}</td><td>${t.komentar && t.komentar.length ? t.komentar.map(c => esc(c.nama + ': ' + c.teks)).join('<br>') : '-'}</td></tr>`).join('')}</table>` : '<p class="mt">Belum ada tugas.</p>'}</div>`;
   return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laporan Kegiatan</title><style>
 body{font:14px/1.5 "Segoe UI",system-ui,sans-serif;color:#44506a;background:#f6f8fc;margin:0;padding:18px}.w{max-width:820px;margin:auto}
 h1{color:#3d4a66;margin:0 0 4px}h2{margin:26px 0 10px;padding:8px 14px;border-radius:12px;font-size:16px}
@@ -154,9 +159,9 @@ function printReport() {
 }
 function reportCsv() {
   const q = v => { let x = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(x)) x = "'" + x; return '"' + x.replace(/"/g, '""') + '"'; };
-  const r = [['Kegiatan', 'Status kegiatan', 'Tanggal', 'Lokasi', 'Tugas', 'Status tugas', 'Dikerjakan oleh', 'NIP', 'Waktu']];
-  data.kegiatan.forEach(k => { const s = stat(k); if (!s.n) r.push([k.judul, ST[s.st], k.tanggal, k.lokasi, '', '', '', '', '']);
-    s.t.forEach(t => r.push([k.judul, ST[s.st], k.tanggal, k.lokasi, t.teks, t.selesai ? 'Sudah' : 'Belum', t.nama, t.nip, t.waktu ? new Date(t.waktu).toLocaleString('id-ID') : '']));});
+  const r = [['Kegiatan', 'Status kegiatan', 'Tanggal', 'Lokasi', 'Tugas', 'Status tugas', 'Dikerjakan oleh', 'NIP', 'Waktu', 'Komentar']];
+  data.kegiatan.forEach(k => { const s = stat(k); if (!s.n) r.push([k.judul, ST[s.st], k.tanggal, k.lokasi, '', '', '', '', '', '']);
+    s.t.forEach(t => r.push([k.judul, ST[s.st], k.tanggal, k.lokasi, t.teks, t.selesai ? 'Sudah' : 'Belum', t.nama, t.nip, t.waktu ? new Date(t.waktu).toLocaleString('id-ID') : '', (t.komentar || []).map(c => c.nama + ': ' + c.teks).join(' | ')]));});
   save('laporan-kegiatan-' + stamp() + '.csv', '\ufeff' + r.map(a => a.map(q).join(',')).join('\n'), 'text/csv;charset=utf-8');
 }
 function reportPanel() {
@@ -169,64 +174,153 @@ function reportPanel() {
       h('button', {onclick: () => { showReport = false; render(); }}, 'Tutup')));
 }
 
+const pinInput = (ph, auto) => h('input', {placeholder: ph, type: 'password', inputMode: 'numeric', maxLength: 12, autocomplete: auto || 'off'});
+const okPin = v => /^\d{4,12}$/.test(v);
+const onEnter = (els, fn) => els.forEach(i => i.addEventListener('keydown', e => e.key === 'Enter' && fn()));
+const link = (t, fn) => h('a', {href: '#', onclick: e => { e.preventDefault(); fn(); }}, t);
+
 function renderRegister(mode = 'masuk') {
   const judul = {masuk: 'Masuk', daftar: 'Daftar Akun Baru', lama: 'Buat PIN untuk Akun Lama'}[mode];
-  const ph = {placeholder: '', autocomplete: 'off'};
   const n = h('input', {placeholder: 'Nama lengkap', autocomplete: 'name'});
   const nip = h('input', {placeholder: 'NIP', inputMode: 'numeric', autocomplete: 'off'});
-  const pin = h('input', {placeholder: mode === 'masuk' ? 'PIN' : 'Buat PIN (minimal 4 digit)', type: 'password', inputMode: 'numeric', maxLength: 12, autocomplete: mode === 'masuk' ? 'current-password' : 'new-password'});
-  const pin2 = h('input', {placeholder: 'Ulangi PIN', type: 'password', inputMode: 'numeric', maxLength: 12, autocomplete: 'new-password'});
+  const pin = pinInput(mode === 'masuk' ? 'PIN' : 'Buat PIN (minimal 4 digit)', mode === 'masuk' ? 'current-password' : 'new-password');
+  const pin2 = pinInput('Ulangi PIN', 'new-password');
+  const tq = h('input', {placeholder: 'Pertanyaan pengaman buatan sendiri', maxLength: 150, autocomplete: 'off'});
+  const ja = h('input', {placeholder: 'Jawaban pertanyaan itu', maxLength: 100, autocomplete: 'off'});
   const err = h('p', {class: 'mu'});
   const go = async () => {
     const pv = pin.value.trim();
     if (mode !== 'masuk') {
-      if (!/^\d{4,12}$/.test(pv)) { err.textContent = 'PIN minimal 4 digit angka.'; return; }
+      if (!okPin(pv)) { err.textContent = 'PIN minimal 4 digit angka.'; return; }
       if (pv !== pin2.value.trim()) { err.textContent = 'Ulangi PIN tidak sama.'; return; }
+      if (tq.value.trim().length < 5 || ja.value.trim().length < 2) { err.textContent = 'Isi pertanyaan pengaman (min. 5 huruf) dan jawabannya.'; return; }
     }
     err.textContent = 'Memproses…';
     try {
-      const j = await api({masuk: 'login', daftar: 'register', lama: 'claimPin'}[mode], {nama: n.value, nip: nip.value, pin: pv});
+      const j = await api({masuk: 'login', daftar: 'register', lama: 'claimPin'}[mode], {nama: n.value, nip: nip.value, pin: pv, tanya: tq.value, jawab: ja.value});
       me = j.user; store(me); data = await api('list'); render();
     } catch (e) { err.textContent = e.message; }
   };
-  const fields = mode === 'masuk' ? [n, pin] : [n, nip, pin, pin2];
-  fields.forEach(i => i.addEventListener('keydown', e => e.key === 'Enter' && go()));
+  const fields = mode === 'masuk' ? [n, pin] : [n, nip, pin, pin2, tq, ja];
+  onEnter(fields, go);
   const tab = (m, l) => h('button', {class: mode === m ? 'on' : '', onclick: () => renderRegister(m)}, l);
   mount(h('div', {class: 'card'}, h('h1', {}, judul),
     mode !== 'lama' && h('div', {class: 'tabs', style: 'margin-top:12px'}, tab('masuk', 'Masuk'), tab('daftar', 'Daftar')),
-    h('p', {class: 'mu'}, mode === 'masuk' ? 'Masuk dengan Nama dan PIN Anda.' : mode === 'daftar' ? 'Isi Nama, NIP, lalu buat PIN (minimal 4 digit angka). Ingat PIN Anda; untuk masuk berikutnya cukup Nama dan PIN.' : 'Untuk akun yang terdaftar sebelum ada PIN: isi Nama dan NIP yang terdaftar, lalu buat PIN.'),
+    h('p', {class: 'mu'}, mode === 'masuk' ? 'Masuk dengan Nama dan PIN Anda.' : mode === 'daftar' ? 'Isi Nama, NIP, lalu buat PIN (minimal 4 digit angka). Buat juga pertanyaan dan jawaban pengaman milik Anda sendiri; dipakai bila suatu saat lupa PIN.' : 'Untuk akun yang terdaftar sebelum ada PIN: isi Nama dan NIP yang terdaftar, buat PIN, lalu buat pertanyaan dan jawaban pengaman.'),
     fields, err, h('button', {class: 'p', onclick: go}, mode === 'masuk' ? 'Masuk' : mode === 'daftar' ? 'Daftar' : 'Simpan PIN'),
-    h('p', {class: 'mu', style: 'margin-top:12px'}, mode === 'lama' ? h('a', {href: '#', onclick: e => { e.preventDefault(); renderRegister('masuk'); }}, '← Kembali') : h('a', {href: '#', onclick: e => { e.preventDefault(); renderRegister('lama'); }}, 'Akun lama (belum punya PIN)? Buat PIN'))));
+    h('p', {class: 'mu', style: 'margin-top:12px'},
+      mode === 'masuk' && [link('Lupa PIN?', () => renderLupa()), ' · '],
+      mode === 'lama' ? link('← Kembali', () => renderRegister('masuk')) : link('Akun lama (belum punya PIN)? Buat PIN', () => renderRegister('lama')))));
+}
+
+function renderLupa(step = 1, nama = '', nip = '', tanya = '') {
+  const err = h('p', {class: 'mu'}), back = link('← Kembali masuk', () => renderRegister('masuk'));
+  if (step === 1) {
+    const n = h('input', {placeholder: 'Nama lengkap'}), p = h('input', {placeholder: 'NIP', inputMode: 'numeric'});
+    const go = async () => {
+      err.textContent = 'Memeriksa…';
+      try { const j = await api('tanyaPengaman', {nama: n.value, nip: p.value}); renderLupa(2, n.value, p.value, j.tanya); }
+      catch (e) { err.textContent = e.message; }
+    };
+    onEnter([n, p], go);
+    mount(h('div', {class: 'card'}, h('h1', {}, 'Lupa PIN'), h('p', {class: 'mu'}, 'Isi Nama dan NIP Anda. Kami akan menampilkan pertanyaan pengaman yang Anda buat sendiri.'),
+      n, p, err, h('button', {class: 'p', onclick: go}, 'Lanjut'), h('p', {class: 'mu', style: 'margin-top:12px'}, back)));
+  } else {
+    const a = h('input', {placeholder: 'Jawaban Anda', autocomplete: 'off'}), pin = pinInput('PIN baru (minimal 4 digit)', 'new-password'), pin2 = pinInput('Ulangi PIN baru', 'new-password');
+    const go = async () => {
+      const pv = pin.value.trim();
+      if (!okPin(pv)) { err.textContent = 'PIN minimal 4 digit angka.'; return; }
+      if (pv !== pin2.value.trim()) { err.textContent = 'Ulangi PIN tidak sama.'; return; }
+      err.textContent = 'Memproses…';
+      try { const j = await api('lupaPin', {nama, nip, jawab: a.value, pinBaru: pv}); me = j.user; store(me); data = await api('list'); render(); }
+      catch (e) { err.textContent = e.message; }
+    };
+    onEnter([a, pin, pin2], go);
+    mount(h('div', {class: 'card'}, h('h1', {}, 'Reset PIN'), h('p', {class: 'mu'}, 'Pertanyaan pengaman Anda:'), h('p', {style: 'font-weight:600;word-break:break-word'}, tanya),
+      a, pin, pin2, err, h('button', {class: 'p', onclick: go}, 'Reset PIN dan Masuk'), h('p', {class: 'mu', style: 'margin-top:12px'}, back)));
+  }
+}
+
+// ---------- Profil ----------
+function openProfil() {
+  showProfil = !showProfil; showReport = false; showForm = false; render();
+  if (showProfil) api('getProfil').then(j => { profil = j.profil; if (showProfil) render(); }).catch(e => alert(e.message));
+}
+function profilPanel() {
+  const m1 = h('p', {class: 'mu'}), m2 = h('p', {class: 'mu'}), cur = h('div', {class: 'mu'}, profil ? (profil.tanya ? 'Saat ini: ' + profil.tanya : 'Belum diatur. Atur agar Anda bisa mereset PIN sendiri.') : 'Memuat…');
+  const lama = pinInput('PIN saat ini'), baru = pinInput('PIN baru (minimal 4 digit)', 'new-password'), baru2 = pinInput('Ulangi PIN baru', 'new-password');
+  const savePin = async () => {
+    const b = baru.value.trim();
+    if (!okPin(b)) { m1.textContent = 'PIN baru minimal 4 digit angka.'; return; }
+    if (b !== baru2.value.trim()) { m1.textContent = 'Ulangi PIN baru tidak sama.'; return; }
+    m1.textContent = 'Menyimpan…';
+    try { await api('gantiPin', {pinLama: lama.value.trim(), pinBaru: b}); [lama, baru, baru2].forEach(i => i.value = ''); m1.textContent = '✓ PIN berhasil diganti. Perangkat lain perlu masuk ulang.'; }
+    catch (e) { m1.textContent = e.message; if (!me) render(); }
+  };
+  const q = h('input', {placeholder: 'Pertanyaan pengaman baru (buat sendiri)', maxLength: 150, autocomplete: 'off'}), a = h('input', {placeholder: 'Jawabannya', maxLength: 100, autocomplete: 'off'}), pq = pinInput('PIN saat ini');
+  const saveQ = async () => {
+    if (q.value.trim().length < 5 || a.value.trim().length < 2) { m2.textContent = 'Isi pertanyaan (min. 5 huruf) dan jawabannya.'; return; }
+    m2.textContent = 'Menyimpan…';
+    try { const j = await api('setPengaman', {pin: pq.value.trim(), tanya: q.value, jawab: a.value}); profil = {tanya: j.tanya}; cur.textContent = 'Saat ini: ' + j.tanya; [q, a, pq].forEach(i => i.value = ''); m2.textContent = '✓ Pertanyaan pengaman disimpan.'; }
+    catch (e) { m2.textContent = e.message; if (!me) render(); }
+  };
+  return h('div', {class: 'card'}, h('h2', {}, '👤 Profil'), h('div', {class: 'mu'}, me.nama + ' · NIP ' + me.nip),
+    h('div', {class: 'grp'}, 'Ganti PIN'), lama, baru, baru2, m1, h('button', {class: 'm', onclick: savePin}, 'Simpan PIN baru'),
+    h('div', {class: 'grp', style: 'margin-top:18px'}, 'Pertanyaan pengaman (untuk lupa PIN)'), cur, q, a, pq, m2, h('button', {class: 'm', onclick: saveQ}, 'Simpan pertanyaan'),
+    h('div', {style: 'margin-top:14px'}, h('button', {onclick: () => { showProfil = false; render(); }}, 'Tutup')));
+}
+
+function komBox(x) {
+  const inp = h('input', {placeholder: 'Tulis komentar…', maxLength: 500, onkeydown: e => e.key === 'Enter' && send()});
+  const send = () => { const v = inp.value.trim(); if (v) act('addKomentar', {tugasId: x.id, teks: v}); };
+  return h('div', {},
+    (x.komentar || []).map(c => h('div', {class: 'c'},
+      h('div', {style: 'min-width:0'}, h('b', {}, c.nama), ' ', h('small', {}, fmtT(c.waktu)), h('div', {style: 'word-break:break-word'}, c.teks)),
+      c.nip === me.nip && h('button', {class: 'x', onclick: () => confirm('Hapus komentar Anda?') && act('delKomentar', {id: c.id})}, '✕'))),
+    h('div', {class: 'add'}, inp, h('button', {class: 'm', onclick: send}, 'Kirim')));
 }
 
 function card(k) {
-  const t = data.tugas.filter(x => x.kegiatanId === k.id), todo = t.filter(x => !x.selesai), done = t.filter(x => x.selesai);
-  const row = x => h('div', {class: 't' + (x.selesai ? ' done' : '')},
-    h('input', {type: 'checkbox', checked: x.selesai, onchange: e => act('toggleTugas', {id: x.id, selesai: e.target.checked})}),
-    h('div', {style: 'flex:1'}, h('div', {class: 'tx'}, x.teks),
-      x.selesai && h('div', {class: 'who'}, '✓ Dikerjakan oleh ' + x.nama + ' (NIP ' + x.nip + ') · ' + fmtT(x.waktu))),
-    h('button', {class: 'x', onclick: () => confirm('Hapus tugas ini?') && act('delTugas', {id: x.id})}, '✕'));
+  const own = !!k.milik, t = data.tugas.filter(x => x.kegiatanId === k.id), todo = t.filter(x => !x.selesai), done = t.filter(x => x.selesai);
+  const row = x => {
+    const open = !!openKom[x.id], nk = (x.komentar || []).length;
+    return h('div', {class: 't' + (x.selesai ? ' done' : '')},
+      h('input', {type: 'checkbox', checked: x.selesai, onchange: e => act('toggleTugas', {id: x.id, selesai: e.target.checked})}),
+      h('div', {style: 'flex:1;min-width:0'}, h('div', {class: 'tx'}, x.teks),
+        x.selesai && h('div', {class: 'who'}, '✓ Dikerjakan oleh ' + x.nama + ' (NIP ' + x.nip + ') · ' + fmtT(x.waktu)),
+        h('div', {}, h('button', {class: 'kb', onclick: () => { openKom[x.id] = !open; render(); }}, '💬 ' + (nk ? nk + ' komentar' : 'Komentar') + (open ? ' ▲' : ' ▼'))),
+        open && komBox(x)),
+      own && h('button', {class: 'x', onclick: () => confirm('Hapus tugas ini?') && act('delTugas', {id: x.id})}, '✕'));
+  };
   const inp = h('input', {placeholder: 'Tambah tugas baru…', onkeydown: e => e.key === 'Enter' && add()});
   const add = () => { const v = inp.value.trim(); if (v) act('addTugas', {kegiatanId: k.id, teks: v}); };
   return h('div', {class: 'card'},
-    h('div', {class: 'top', style: 'margin:0 0 6px'}, h('div', {}, h('h2', {}, k.judul), badge(k)),
-      h('button', {class: 'x', onclick: () => confirm('Hapus kegiatan beserta tugasnya?') && act('delKegiatan', {id: k.id})}, 'Hapus')),
+    h('div', {class: 'top', style: 'margin:0 0 6px'},
+      h('div', {}, h('h2', {}, k.judul), badge(k), ' ', h('span', {class: 'badge ' + (own ? 'own' : 'oth')}, own ? 'Kegiatan Anda' : 'Dibuat oleh ' + (k.pembuat || '-'))),
+      own && h('button', {class: 'x', onclick: () => confirm('Hapus kegiatan beserta tugasnya?') && act('delKegiatan', {id: k.id})}, 'Hapus')),
     h('div', {class: 'mu'}, '📅 ' + fmt(k.tanggal) + '  ·  📍 ' + (k.lokasi || 'Lokasi belum ditentukan')),
     k.deskripsi && h('p', {}, k.deskripsi),
     h('div', {class: 'bar'}, h('i', {style: 'width:' + (t.length ? Math.round(done.length / t.length * 100) : 0) + '%'})),
     h('div', {class: 'mu'}, done.length + ' dari ' + t.length + ' tugas selesai'),
     h('div', {class: 'grp'}, 'Harus dikerjakan (' + todo.length + ')'), todo.length ? todo.map(row) : h('div', {class: 'mu'}, 'Tidak ada.'),
     h('div', {class: 'grp'}, 'Sudah dikerjakan (' + done.length + ')'), done.length ? done.map(row) : h('div', {class: 'mu'}, 'Belum ada.'),
-    h('div', {class: 'add'}, inp, h('button', {class: 'm', onclick: add}, 'Tambah')));
+    own ? h('div', {class: 'add'}, inp, h('button', {class: 'm', onclick: add}, 'Tambah'))
+        : h('div', {class: 'note'}, 'Kegiatan ini dibuat oleh ' + (k.pembuat || 'pengguna lain') + '. Anda dapat mencentang tugas dan memberi komentar; menambah atau menghapus hanya oleh pembuatnya.'));
 }
 
 function form() {
+  const tpl = data.template || [], cbs = tpl.map(() => h('input', {type: 'checkbox', checked: true}));
   const j = h('input', {placeholder: 'Nama kegiatan (apa)'}), tg = h('input', {type: 'date'}),
     lk = h('input', {placeholder: 'Lokasi (di mana)'}), ds = h('textarea', {rows: 2, placeholder: 'Keterangan (opsional)'});
   return h('div', {class: 'card'}, h('h2', {}, 'Kegiatan Baru'), j, h('div', {class: 'row'}, tg, lk), ds,
+    tpl.length > 0 && [h('div', {class: 'grp'}, 'Tugas template (hilangkan centang bila tidak diperlukan)'),
+      tpl.map((t, i) => h('label', {class: 't', style: 'cursor:pointer;align-items:center'}, cbs[i], h('span', {class: 'tx'}, t)))],
+    h('div', {class: 'note'}, 'Setelah dibuat, hanya Anda yang dapat menambah atau menghapus tugas di kegiatan ini. Pengguna lain dapat mencentang dan berkomentar.'),
+    h('div', {style: 'margin-top:12px'},
     h('button', {class: 'm', onclick: () => { if (!j.value.trim()) return j.focus(); showForm = false;
-      act('addKegiatan', {judul: j.value.trim(), tanggal: tg.value, lokasi: lk.value.trim(), deskripsi: ds.value.trim()}); }}, 'Simpan'), ' ',
-    h('button', {onclick: () => { showForm = false; render(); }}, 'Batal'));
+      act('addKegiatan', {judul: j.value.trim(), tanggal: tg.value, lokasi: lk.value.trim(), deskripsi: ds.value.trim(),
+        template: cbs.map((c, i) => c.checked ? i : -1).filter(i => i >= 0)}); }}, 'Simpan'), ' ',
+    h('button', {onclick: () => { showForm = false; render(); }}, 'Batal')));
 }
 
 function render() {
@@ -242,11 +336,12 @@ function renderMain() {
   mount(
     h('div', {class: 'top'}, h('div', {}, h('h1', {}, '🗓 Penyusun Kegiatan'),
       h('div', {class: 'mu'}, me.nama + ' · NIP ' + me.nip + ' · ' + data.pengguna + ' pengguna · ',
-        h('a', {href: '#', onclick: e => { e.preventDefault(); api('logout').catch(() => {}); store(null); me = null; render(); }}, 'Keluar'))),
-      h('div', {class: 'acts'}, h('button', {class: 'l', onclick: () => { showReport = !showReport; render(); }}, '📄 Laporan'),
+        h('a', {href: '#', onclick: e => { e.preventDefault(); api('logout').catch(() => {}); store(null); me = null; showProfil = false; profil = null; render(); }}, 'Keluar'))),
+      h('div', {class: 'acts'}, h('button', {onclick: openProfil}, '👤 Profil'), h('button', {class: 'l', onclick: () => { showReport = !showReport; showProfil = false; render(); }}, '📄 Laporan'),
         h('button', {class: 'p', onclick: () => { showForm = true; render(); }}, '+ Kegiatan'))),
     h('div', {class: 'stats'}, chip(all.length, 'Total kegiatan', '#ebe3f7', '#7459a8'), chip(c(0), 'Belum berjalan', '#fde6d8', '#b46a3c'),
       chip(c(1), 'Sedang berjalan', '#dbe8fb', '#4d74b0'), chip(c(2), 'Sudah berjalan', '#d9f1e6', '#3b8a67')),
+    showProfil && profilPanel(),
     showReport && reportPanel(),
     h('div', {class: 'tabs'}, [['semua', 'Semua'], ['belum', 'Belum berjalan'], ['berjalan', 'Sedang berjalan'], ['selesai', 'Sudah berjalan']].map(([k, l]) =>
       h('button', {class: tab === k ? 'on' : '', onclick: () => { tab = k; render(); }}, l))),
