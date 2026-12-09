@@ -1,138 +1,550 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-<meta charset="utf-8">
-<title>Penyusun Kegiatan</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>
-:root{color-scheme:light;--bg1:#eef4fb;--bg2:#f9f1f7;--card:#fffffff2;--tx:#44506a;--mu:#8a94a8;--bd:#e6ebf4;
---blue:#dbe8fb;--blueT:#4d74b0;--mint:#d9f1e6;--mintT:#3b8a67;--peach:#fde6d8;--peachT:#b46a3c;--lav:#ebe3f7;--lavT:#7459a8;--pink:#fbe2ea;--pinkT:#b5566f;
---sh:0 4px 18px rgba(120,140,180,.13)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
-body{margin:0;min-height:100vh;color:var(--tx);background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;font:15px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
-main{max-width:880px;margin:0 auto;padding:16px 14px 40px}
-h1{font-size:clamp(19px,5vw,25px);margin:0;color:#3d4a66}h2{font-size:17px;margin:0;color:#3d4a66;word-break:break-word}
-a{color:var(--blueT)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:var(--sh)}
-input,textarea,button{font:inherit;color:var(--tx)}
-input,textarea{width:100%;padding:10px 12px;font-size:16px;border:1.5px solid var(--bd);border-radius:12px;background:#fbfcfe;margin:4px 0;outline:none}
-input:focus,textarea:focus{border-color:#b9cdf0;box-shadow:0 0 0 3px #e4edfb}
-button{min-height:40px;padding:8px 14px;border:0;border-radius:12px;background:#eef1f7;cursor:pointer;transition:transform .1s,filter .15s}
-button:hover{filter:brightness(.97)}button:active{transform:scale(.97)}
-button.p{background:#c9dcf7;color:#2f5189;font-weight:600}
-button.m{background:var(--mint);color:var(--mintT);font-weight:600}
-button.l{background:var(--lav);color:var(--lavT);font-weight:600}
-button.x{background:var(--pink);color:var(--pinkT);min-height:34px;padding:4px 10px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.mu{color:var(--mu);font-size:13px}
-.bar{height:8px;background:#edf1f8;border-radius:6px;overflow:hidden;margin:10px 0 4px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#a8d8c0,#8fc9e8);border-radius:6px}
-.t{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px dashed var(--bd)}
-.t input[type=checkbox]{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:#8fc9ae}
-.t .tx{word-break:break-word}.done .tx{text-decoration:line-through;color:var(--mu)}
-.who{display:inline-block;margin-top:3px;background:var(--mint);color:var(--mintT);font-size:12px;padding:2px 9px;border-radius:20px}
-.grp{font-weight:600;font-size:13px;margin:12px 0 2px;color:#6b7690}
-.badge{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px;white-space:nowrap}
-.b0{background:var(--peach);color:var(--peachT)}.b1{background:var(--blue);color:var(--blueT)}.b2{background:var(--mint);color:var(--mintT)}
-.tabs{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;background:#fff;border:1.5px solid var(--bd)}.tabs button.on{background:var(--blue);color:var(--blueT);border-color:#c5d8f5;font-weight:600}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
-.st{border-radius:16px;padding:10px 6px;text-align:center;box-shadow:var(--sh)}.st b{display:block;font-size:22px;line-height:1.2}.st span{font-size:11.5px}
-.add{display:flex;gap:8px;margin-top:10px}.add input{margin:0}
-.acts{display:flex;gap:8px;flex-wrap:wrap}
-#toast{display:none;position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#44506a;color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;z-index:9;box-shadow:var(--sh)}
-.kb{background:none;border:0;min-height:0;padding:2px 0;color:var(--blueT);font-size:13px}
-.c{background:#f4f7fc;border-radius:10px;padding:6px 10px;margin:4px 0;font-size:13.5px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-.c small{color:var(--mu)}
-.note{background:var(--lav);color:var(--lavT);border-radius:12px;padding:8px 12px;font-size:13px;margin-top:12px}
-.own{background:var(--blue);color:var(--blueT)}.oth{background:#eef1f7;color:#6b7690}
-@media(max-width:600px){
- main{padding:12px 10px 32px}.card{padding:14px;border-radius:16px}
- .row{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}
- .top>button,.acts button{flex:1 1 auto}
- .add{flex-direction:column}.add button{width:100%}
-}
-</style>
-</head>
-<body>
-<div id="toast"></div>
-<main id="app"><p class="mu">Memuat…</p></main>
-<script>
-// === ISI DENGAN URL WEB APP APPS SCRIPT ANDA (lihat README) ===
-const API_URL = 'https://script.google.com/macros/s/AKfycbz8luJ3U_6CeFm9Ft9Fj4S72BlZ5IwEAqtYIgALl0cgsM6iGd9YozXDzYO_v6p9hp42/exec';
+  <head>
+    <meta charset="utf-8" />
+    <title>Penyusun Kegiatan</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg1: #eef4fb;
+        --bg2: #f9f1f7;
+        --card: #fffffff2;
+        --tx: #44506a;
+        --mu: #8a94a8;
+        --bd: #e6ebf4;
+        --blue: #dbe8fb;
+        --blueT: #4d74b0;
+        --mint: #d9f1e6;
+        --mintT: #3b8a67;
+        --peach: #fde6d8;
+        --peachT: #b46a3c;
+        --lav: #ebe3f7;
+        --lavT: #7459a8;
+        --pink: #fbe2ea;
+        --pinkT: #b5566f;
+        --bayangan: 0 4px 18px rgba(120, 140, 180, 0.13);
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html {
+        padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0)
+          env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--tx);
+        background: linear-gradient(160deg, var(--bg1), var(--bg2)) fixed;
+        font:
+          15px/1.55 'Segoe UI',
+          system-ui,
+          -apple-system,
+          Roboto,
+          sans-serif;
+      }
+      main {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 16px 14px 40px;
+      }
+      h1 {
+        font-size: clamp(19px, 5vw, 25px);
+        margin: 0;
+        color: #3d4a66;
+      }
+      h2 {
+        font-size: 17px;
+        margin: 0;
+        color: #3d4a66;
+        word-break: break-word;
+      }
+      a {
+        color: var(--blueT);
+      }
+      .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--bd);
+        border-radius: 18px;
+        padding: 16px;
+        margin-bottom: 14px;
+        box-shadow: var(--bayangan);
+      }
+      input,
+      textarea,
+      button {
+        font: inherit;
+        color: var(--tx);
+      }
+      input,
+      textarea {
+        width: 100%;
+        padding: 10px 12px;
+        font-size: 16px;
+        border: 1.5px solid var(--bd);
+        border-radius: 12px;
+        background: #fbfcfe;
+        margin: 4px 0;
+        outline: none;
+      }
+      input:focus,
+      textarea:focus {
+        border-color: #b9cdf0;
+        box-shadow: 0 0 0 3px #e4edfb;
+      }
+      button {
+        min-height: 40px;
+        padding: 8px 14px;
+        border: 0;
+        border-radius: 12px;
+        background: #eef1f7;
+        cursor: pointer;
+        transition:
+          transform 0.1s,
+          filter 0.15s;
+      }
+      button:hover {
+        filter: brightness(0.97);
+      }
+      button:active {
+        transform: scale(0.97);
+      }
+      button.p {
+        background: #c9dcf7;
+        color: #2f5189;
+        font-weight: 600;
+      }
+      button.m {
+        background: var(--mint);
+        color: var(--mintT);
+        font-weight: 600;
+      }
+      button.l {
+        background: var(--lav);
+        color: var(--lavT);
+        font-weight: 600;
+      }
+      button.x {
+        background: var(--pink);
+        color: var(--pinkT);
+        min-height: 34px;
+        padding: 4px 10px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .mu {
+        color: var(--mu);
+        font-size: 13px;
+      }
+      .bar {
+        height: 8px;
+        background: #edf1f8;
+        border-radius: 6px;
+        overflow: hidden;
+        margin: 10px 0 4px;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: linear-gradient(90deg, #a8d8c0, #8fc9e8);
+        border-radius: 6px;
+      }
+      .t {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        padding: 9px 0;
+        border-top: 1px dashed var(--bd);
+      }
+      .t input[type='checkbox'] {
+        width: 20px;
+        height: 20px;
+        margin: 2px 0 0;
+        flex: none;
+        accent-color: #8fc9ae;
+      }
+      .t .tx {
+        word-break: break-word;
+      }
+      .done .tx {
+        text-decoration: line-through;
+        color: var(--mu);
+      }
+      .who {
+        display: inline-block;
+        margin-top: 3px;
+        background: var(--mint);
+        color: var(--mintT);
+        font-size: 12px;
+        padding: 2px 9px;
+        border-radius: 20px;
+      }
+      .grp {
+        font-weight: 600;
+        font-size: 13px;
+        margin: 12px 0 2px;
+        color: #6b7690;
+      }
+      .badge {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 3px 10px;
+        border-radius: 20px;
+        white-space: nowrap;
+      }
+      .b0 {
+        background: var(--peach);
+        color: var(--peachT);
+      }
+      .b1 {
+        background: var(--blue);
+        color: var(--blueT);
+      }
+      .b2 {
+        background: var(--mint);
+        color: var(--mintT);
+      }
+      .tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 14px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        scrollbar-width: none;
+      }
+      .tabs::-webkit-scrollbar {
+        display: none;
+      }
+      .tabs button {
+        flex: none;
+        background: #fff;
+        border: 1.5px solid var(--bd);
+      }
+      .tabs button.on {
+        background: var(--blue);
+        color: var(--blueT);
+        border-color: #c5d8f5;
+        font-weight: 600;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .st {
+        border-radius: 16px;
+        padding: 10px 6px;
+        text-align: center;
+        box-shadow: var(--bayangan);
+      }
+      .st b {
+        display: block;
+        font-size: 22px;
+        line-height: 1.2;
+      }
+      .st span {
+        font-size: 11.5px;
+      }
+      .add {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .add input {
+        margin: 0;
+      }
+      .baris-aksi {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      #toast {
+        display: none;
+        position: fixed;
+        left: 50%;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        transform: translateX(-50%);
+        background: #44506a;
+        color: #fff;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 13px;
+        z-index: 9;
+        box-shadow: var(--bayangan);
+      }
+      .kb {
+        background: none;
+        border: 0;
+        min-height: 0;
+        padding: 2px 0;
+        color: var(--blueT);
+        font-size: 13px;
+      }
+      .c {
+        background: #f4f7fc;
+        border-radius: 10px;
+        padding: 6px 10px;
+        margin: 4px 0;
+        font-size: 13.5px;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        align-items: flex-start;
+      }
+      .c small {
+        color: var(--mu);
+      }
+      .note {
+        background: var(--lav);
+        color: var(--lavT);
+        border-radius: 12px;
+        padding: 8px 12px;
+        font-size: 13px;
+        margin-top: 12px;
+      }
+      .own {
+        background: var(--blue);
+        color: var(--blueT);
+      }
+      .oth {
+        background: #eef1f7;
+        color: #6b7690;
+      }
+      @media (max-width: 600px) {
+        main {
+          padding: 12px 10px 32px;
+        }
+        .card {
+          padding: 14px;
+          border-radius: 16px;
+        }
+        .row {
+          grid-template-columns: 1fr;
+        }
+        .stats {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .top > button,
+        .baris-aksi button {
+          flex: 1 1 auto;
+        }
+        .add {
+          flex-direction: column;
+        }
+        .add button {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="toast"></div>
+    <main id="app"><p class="mu">Memuat…</p></main>
+    <script>
+      // Ganti dengan URL Web App dari Apps Script (lihat README)
+      const API_URL = 'https://script.google.com/macros/s/AKfycbxufRJzUypHhHS_wgQqFCHDuU4UY62gwz2DcT0Z7mtiuwcCccxrIpJ18V4umhsU4Uog/exec';
 
-const app = document.getElementById('app');
-// replaceChildren bawaan mengubah array/false menjadi teks; ratakan dan buang nilai kosong dulu
-function mount(...k) { app.replaceChildren(...k.flat().filter(c => c != null && c !== false)); }
-let me = null, data = {kegiatan: [], tugas: [], pengguna: 0}, tab = 'semua', showForm = false, showReport = false, showProfil = false, profil = null, busy = 0, openKom = {};
-try { me = JSON.parse(localStorage.getItem('pk_user')); } catch (e) {}
-if (!me || !me.nip || !me.token) me = null; // sesi lama tanpa token = harus masuk ulang
-const store = u => { try { u ? localStorage.setItem('pk_user', JSON.stringify(u)) : localStorage.removeItem('pk_user'); } catch (e) {} };
-const toast = m => { const t = document.getElementById('toast'); t.textContent = m; t.style.display = m ? 'block' : 'none'; };
+      const app = document.getElementById('app');
+      // Mengganti seluruh isi halaman. Array diratakan dan nilai null/false dibuang dulu, sebab replaceChildren akan menampilkannya sebagai teks.
+      function tampilkan(...k) {
+        app.replaceChildren(...k.flat().filter(c => c != null && c !== false));
+      }
+      let penggunaAktif = null,
+        data = { kegiatan: [], tugas: [], pengguna: 0 },
+        tab = 'semua',
+        tampilForm = false,
+        tampilLaporan = false,
+        tampilProfil = false,
+        profil = null,
+        jumlahAksiBerjalan = 0,
+        komentarTerbuka = {};
+      try {
+        penggunaAktif = JSON.parse(localStorage.getItem('pk_user'));
+      } catch (e) {}
+      if (!penggunaAktif || !penggunaAktif.nip || !penggunaAktif.token) penggunaAktif = null; // sesi lama tanpa token: harus masuk ulang
+      const simpanSesiLokal = u => {
+        try {
+          u
+            ? localStorage.setItem('pk_user', JSON.stringify(u))
+            : localStorage.removeItem('pk_user');
+        } catch (e) {}
+      };
+      const tampilkanToast = m => {
+        const t = document.getElementById('toast');
+        t.textContent = m;
+        t.style.display = m ? 'block' : 'none';
+      };
 
-function h(tag, props, ...kids) {
-  const e = document.createElement(tag);
-  for (const k in props || {}) {
-    if (k === 'class') e.className = props[k];
-    else if (k.startsWith('on')) e.addEventListener(k.slice(2), props[k]);
-    else if (k in e) e[k] = props[k]; else e.setAttribute(k, props[k]);
-  }
-  for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
-  return e;
-}
-const fmt = d => d ? new Date(d + 'T00:00').toLocaleDateString('id-ID', {weekday:'long', day:'numeric', month:'long', year:'numeric'}) : 'Tanggal belum ditentukan';
-const fmtT = t => new Date(t).toLocaleString('id-ID', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+      // Membuat elemen DOM: buatElemen('div', { class: 'x' }, anak1, anak2). Properti berawalan "on" dipasang sebagai event listener; anak null/false dilewati.
+      function buatElemen(tag, props, ...kids) {
+        const e = document.createElement(tag);
+        for (const k in props || {}) {
+          if (k === 'class') e.className = props[k];
+          else if (k.startsWith('on')) e.addEventListener(k.slice(2), props[k]);
+          else if (k in e) e[k] = props[k];
+          else e.setAttribute(k, props[k]);
+        }
+        for (const c of kids.flat(Infinity))
+          if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
+        return e;
+      }
+      const formatTanggal = d =>
+        d
+          ? new Date(d + 'T00:00').toLocaleDateString('id-ID', {
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+            })
+          : 'Tanggal belum ditentukan';
+      const formatWaktu = t =>
+        new Date(t).toLocaleString('id-ID', {
+          day: 'numeric',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+        });
 
-async function api(action, extra) {
-  let j;
-  try {
-    const r = await fetch(API_URL, {method: 'POST', headers: {'Content-Type': 'text/plain'},
-      body: JSON.stringify({action, nip: me && me.nip, token: me && me.token, ...extra})});
-    j = await r.json();
-  } catch (e) { throw new Error('Tidak dapat terhubung ke server. Periksa internet dan API_URL, serta pastikan Web App di-deploy dengan akses "Anyone".'); }
-  if (j.error) { if (/Sesi berakhir/.test(j.error) && me) { me = null; store(null); } throw new Error(j.error); }
-  return j;
-}
-let queue = Promise.resolve();
-function act(action, extra) { // aksi diproses berurutan agar hasil tidak saling menimpa
-  busy++; toast('Menyimpan…');
-  queue = queue.then(async () => {
-    try { data = await api(action, extra); } catch (e) { alert(e.message); }
-  }).catch(() => {}).then(() => { busy--; if (!busy) toast(''); try { render(); } catch (e) { console.error(e); } });
-  return queue;
-}
-async function refresh() {
-  if (busy || !me || document.hidden || showForm || showProfil) return;
-  if ([...app.querySelectorAll('input:not([type=checkbox]),textarea')].some(e => e.value)) return; // jangan hapus ketikan
-  try { const d = await api('list'); if (!busy) { data = d; render(); } } catch (e) { if (!me) render(); }
-}
-function load() {
-  if (!me) return render();
-  mount(h('p', {class: 'mu'}, 'Memuat…'));
-  api('list').then(d => { data = d; render(); }).catch(e => {
-    if (!me) return render();
-    mount(h('div', {class: 'card'}, h('h2', {}, 'Gagal memuat'), h('p', {class: 'mu'}, e.message), h('button', {class: 'p', onclick: load}, 'Coba lagi')));
-  });
-}
+      // Mengirim satu aksi ke Apps Script dan mengembalikan JSON balasannya. Pesan error server dilempar sebagai Error; sesi kedaluwarsa otomatis menghapus login lokal.
+      async function panggilApi(action, extra) {
+        let j;
+        try {
+          const r = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify({ action, nip: penggunaAktif && penggunaAktif.nip, token: penggunaAktif && penggunaAktif.token, ...extra }),
+          });
+          j = await r.json();
+        } catch (e) {
+          throw new Error(
+            'Tidak dapat terhubung ke server. Periksa internet dan API_URL, serta pastikan Web App di-deploy dengan akses "Anyone".',
+          );
+        }
+        if (j.error) {
+          if (/Sesi berakhir/.test(j.error) && penggunaAktif) {
+            penggunaAktif = null;
+            simpanSesiLokal(null);
+          }
+          throw new Error(j.error);
+        }
+        return j;
+      }
+      let antreanAksi = Promise.resolve();
+      function jalankanAksi(action, extra) {
+        // aksi diantre dan dijalankan berurutan agar balasan server tidak saling menimpa
+        jumlahAksiBerjalan++;
+        tampilkanToast('Menyimpan…');
+        antreanAksi = antreanAksi
+          .then(async () => {
+            try {
+              data = await panggilApi(action, extra);
+            } catch (e) {
+              alert(e.message);
+            }
+          })
+          .catch(() => {})
+          .then(() => {
+            jumlahAksiBerjalan--;
+            if (!jumlahAksiBerjalan) tampilkanToast('');
+            try {
+              gambarUlang();
+            } catch (e) {
+              console.error(e);
+            }
+          });
+        return antreanAksi;
+      }
+      async function segarkanData() {
+        if (jumlahAksiBerjalan || !penggunaAktif || document.hidden || tampilForm || tampilProfil) return;
+        if ([...app.querySelectorAll('input:not([type=checkbox]),textarea')].some(e => e.value))
+          return; // jangan hapus ketikan yang sedang diisi
+        try {
+          const d = await panggilApi('list');
+          if (!jumlahAksiBerjalan) {
+            data = d;
+            gambarUlang();
+          }
+        } catch (e) {
+          if (!penggunaAktif) gambarUlang();
+        }
+      }
+      function muatData() {
+        if (!penggunaAktif) return gambarUlang();
+        tampilkan(buatElemen('p', { class: 'mu' }, 'Memuat…'));
+        panggilApi('list')
+          .then(d => {
+            data = d;
+            gambarUlang();
+          })
+          .catch(e => {
+            if (!penggunaAktif) return gambarUlang();
+            tampilkan(
+              buatElemen(
+                'div',
+                { class: 'card' },
+                buatElemen('h2', {}, 'Gagal memuat'),
+                buatElemen('p', { class: 'mu' }, e.message),
+                buatElemen('button', { class: 'p', onclick: muatData }, 'Coba lagi'),
+              ),
+            );
+          });
+      }
 
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-// Status berdasarkan TANGGAL kegiatan: depan/kosong = belum berjalan, hari ini = sedang berjalan, lewat = sudah berjalan
-const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-function stat(k) { const t = data.tugas.filter(x => x.kegiatanId === k.id), d = t.filter(x => x.selesai).length, T = today();
-  return {t, n: t.length, d, st: !k.tanggal || k.tanggal > T ? 0 : (k.tanggal === T ? 1 : 2)}; }
-const ST = ['Belum berjalan', 'Sedang berjalan', 'Sudah berjalan'];
-const badge = k => h('span', {class: 'badge b' + stat(k).st}, ST[stat(k).st]);
+      const escapeHtml = s =>
+        String(s == null ? '' : s).replace(
+          /[&<>"']/g,
+          c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+        );
+      // Tanggal hari ini (zona waktu perangkat) berformat yyyy-MM-dd, untuk dibandingkan dengan tanggal kegiatan.
+      const tanggalHariIni = () => {
+        const d = new Date();
+        return (
+          d.getFullYear() +
+          '-' +
+          String(d.getMonth() + 1).padStart(2, '0') +
+          '-' +
+          String(d.getDate()).padStart(2, '0')
+        );
+      };
+      // Menghitung tugas, jumlah tugas selesai, dan status sebuah kegiatan dari tanggalnya: 0 = belum berjalan (tanggal kosong/akan datang), 1 = sedang berjalan (hari ini), 2 = sudah berjalan (sudah lewat).
+      function hitungStatus(k) {
+        const t = data.tugas.filter(x => x.kegiatanId === k.id),
+          d = t.filter(x => x.selesai).length,
+          T = tanggalHariIni();
+        return { daftarTugas: t, jumlahTugas: t.length, jumlahSelesai: d, status: !k.tanggal || k.tanggal > T ? 0 : k.tanggal === T ? 1 : 2 };
+      }
+      const NAMA_STATUS = ['Belum berjalan', 'Sedang berjalan', 'Sudah berjalan'];
+      const lencanaStatus = k => buatElemen('span', { class: 'badge b' + hitungStatus(k).status }, NAMA_STATUS[hitungStatus(k).status]);
 
-function buildReport(auto) {
-  const all = data.kegiatan.map(k => ({k, ...stat(k)})).sort((a, b) => (a.k.tanggal || '9999').localeCompare(b.k.tanggal || '9999'));
-  const run = all.filter(x => x.st > 0), not = all.filter(x => x.st === 0);
-  const tgl = new Date().toLocaleString('id-ID', {dateStyle: 'full', timeStyle: 'short'});
-  const item = x => `<div class="it"><h3>${esc(x.k.judul)} <span class="bd b${x.st}">${ST[x.st]}</span></h3>
-  <p class="mt">📅 ${esc(fmt(x.k.tanggal))} &nbsp;·&nbsp; 📍 ${esc(x.k.lokasi || '-')}</p>${x.k.deskripsi ? `<p>${esc(x.k.deskripsi)}</p>` : ''}
-  <p class="mt">Progres: ${x.d} dari ${x.n} tugas selesai${x.st > 0 && x.n > x.d ? ` <b style="color:#b46a3c">· ${x.n - x.d} tugas belum selesai</b>` : ''}${x.n && x.d === x.n ? ' <b style="color:#3b8a67">· semua tugas tuntas</b>' : ''}</p>
-  ${x.n ? `<table><tr><th>Tugas</th><th>Status</th><th>Dikerjakan oleh</th><th>Komentar</th></tr>${x.t.map(t => `<tr><td>${esc(t.teks)}</td><td>${t.selesai ? 'Sudah' : 'Belum'}</td><td>${t.selesai ? esc(t.nama + ' (NIP ' + t.nip + '), ' + fmtT(t.waktu)) : '-'}</td><td>${t.komentar && t.komentar.length ? t.komentar.map(c => esc(c.nama + ': ' + c.teks)).join('<br>') : '-'}</td></tr>`).join('')}</table>` : '<p class="mt">Belum ada tugas.</p>'}</div>`;
-  return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laporan Kegiatan</title><style>
+      // Menyusun dokumen HTML laporan yang berdiri sendiri; bila auto = true, dialog cetak langsung terbuka saat halaman dimuat.
+      function buatHtmlLaporan(auto) {
+        const all = data.kegiatan
+          .map(k => ({ k, ...hitungStatus(k) }))
+          .sort((a, b) => (a.k.tanggal || '9999').localeCompare(b.k.tanggal || '9999'));
+        const run = all.filter(x => x.status > 0),
+          not = all.filter(x => x.status === 0);
+        const tgl = new Date().toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' });
+        const htmlItemKegiatan =
+          x => `<div class="it"><h3>${escapeHtml(x.k.judul)} <span class="bd b${x.status}">${NAMA_STATUS[x.status]}</span></h3>
+  <p class="mt">📅 ${escapeHtml(formatTanggal(x.k.tanggal))} &nbsp;·&nbsp; 📍 ${escapeHtml(x.k.lokasi || '-')}</p>${x.k.deskripsi ? `<p>${escapeHtml(x.k.deskripsi)}</p>` : ''}
+  <p class="mt">Progres: ${x.jumlahSelesai} dari ${x.jumlahTugas} tugas selesai${x.status > 0 && x.jumlahTugas > x.jumlahSelesai ? ` <b style="color:#b46a3c">· ${x.jumlahTugas - x.jumlahSelesai} tugas belum selesai</b>` : ''}${x.jumlahTugas && x.jumlahSelesai === x.jumlahTugas ? ' <b style="color:#3b8a67">· semua tugas tuntas</b>' : ''}</p>
+  ${x.jumlahTugas ? `<table><tr><th>Tugas</th><th>Status</th><th>Dikerjakan oleh</th><th>Komentar</th></tr>${x.daftarTugas.map(t => `<tr><td>${escapeHtml(t.teks)}</td><td>${t.selesai ? 'Sudah' : 'Belum'}</td><td>${t.selesai ? escapeHtml(t.nama + ' (NIP ' + t.nip + '), ' + formatWaktu(t.waktu)) : '-'}</td><td>${t.komentar && t.komentar.length ? t.komentar.map(c => escapeHtml(c.nama + ': ' + c.teks)).join('<br>') : '-'}</td></tr>`).join('')}</table>` : '<p class="mt">Belum ada tugas.</p>'}</div>`;
+        return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laporan Kegiatan</title><style>
 body{font:14px/1.5 "Segoe UI",system-ui,sans-serif;color:#44506a;background:#f6f8fc;margin:0;padding:18px}.w{max-width:820px;margin:auto}
 h1{color:#3d4a66;margin:0 0 4px}h2{margin:26px 0 10px;padding:8px 14px;border-radius:12px;font-size:16px}
 .s1{background:#d9f1e6;color:#3b8a67}.s0{background:#fde6d8;color:#b46a3c}
@@ -142,215 +554,809 @@ h3{margin:0 0 4px;font-size:15px}.mt{color:#8a94a8;margin:2px 0}.bd{font-size:11
 table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #edf1f8;vertical-align:top}th{background:#f1f5fb}
 .sum{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.sum div{background:#fff;border:1px solid #e6ebf4;border-radius:12px;padding:8px 14px}
 @media print{body{background:#fff;padding:0}}</style></head><body><div class="w">
-<h1>Laporan Kegiatan</h1><div class="mt">Dicetak ${esc(tgl)} oleh ${esc(me.nama)} (NIP ${esc(me.nip)})</div>
-<div class="sum"><div>Total: <b>${all.length}</b></div><div>Sudah berjalan: <b>${run.length}</b></div><div>Belum berjalan: <b>${not.length}</b></div><div>Sedang berjalan (hari ini): <b>${all.filter(x => x.st === 1).length}</b></div></div>
-<h2 class="s1">Kegiatan yang sudah berjalan (${run.length})</h2>${run.length ? run.map(item).join('') : '<p class="mt">Belum ada.</p>'}
-<h2 class="s0">Kegiatan yang belum berjalan (${not.length})</h2>${not.length ? not.map(item).join('') : '<p class="mt">Tidak ada.</p>'}
+<h1>Laporan Kegiatan</h1><div class="mt">Dicetak ${escapeHtml(tgl)} oleh ${escapeHtml(penggunaAktif.nama)} (NIP ${escapeHtml(penggunaAktif.nip)})</div>
+<div class="sum"><div>Total: <b>${all.length}</b></div><div>Sudah berjalan: <b>${run.length}</b></div><div>Belum berjalan: <b>${not.length}</b></div><div>Sedang berjalan (hari ini): <b>${all.filter(x => x.status === 1).length}</b></div></div>
+<h2 class="s1">Kegiatan yang sudah berjalan (${run.length})</h2>${run.length ? run.map(htmlItemKegiatan).join('') : '<p class="mt">Belum ada.</p>'}
+<h2 class="s0">Kegiatan yang belum berjalan (${not.length})</h2>${not.length ? not.map(htmlItemKegiatan).join('') : '<p class="mt">Tidak ada.</p>'}
 </div>${auto ? '<script>addEventListener("load",()=>setTimeout(()=>print(),400))<\/script>' : ''}</body></html>`;
-}
-function save(name, content, type) {
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], {type})); a.download = name;
-  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-}
-const stamp = () => new Date().toISOString().slice(0, 10);
-function printReport() {
-  const w = window.open(URL.createObjectURL(new Blob([buildReport(true)], {type: 'text/html;charset=utf-8'})), '_blank');
-  if (!w) alert('Pop-up diblokir. Izinkan pop-up untuk situs ini, atau gunakan tombol Unduh (HTML).');
-}
-function reportCsv() {
-  const q = v => { let x = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(x)) x = "'" + x; return '"' + x.replace(/"/g, '""') + '"'; };
-  const r = [['Kegiatan', 'Status kegiatan', 'Tanggal', 'Lokasi', 'Tugas', 'Status tugas', 'Dikerjakan oleh', 'NIP', 'Waktu', 'Komentar']];
-  data.kegiatan.forEach(k => { const s = stat(k); if (!s.n) r.push([k.judul, ST[s.st], k.tanggal, k.lokasi, '', '', '', '', '', '']);
-    s.t.forEach(t => r.push([k.judul, ST[s.st], k.tanggal, k.lokasi, t.teks, t.selesai ? 'Sudah' : 'Belum', t.nama, t.nip, t.waktu ? new Date(t.waktu).toLocaleString('id-ID') : '', (t.komentar || []).map(c => c.nama + ': ' + c.teks).join(' | ')]));});
-  save('laporan-kegiatan-' + stamp() + '.csv', '\ufeff' + r.map(a => a.map(q).join(',')).join('\n'), 'text/csv;charset=utf-8');
-}
-function reportPanel() {
-  return h('div', {class: 'card'}, h('h2', {}, '📄 Laporan Kegiatan'),
-    h('p', {class: 'mu'}, 'Status mengikuti tanggal kegiatan: sudah berjalan (tanggal hari ini atau lewat) dan belum berjalan (tanggal akan datang atau belum ditentukan), lengkap dengan tugas dan nama pengerjanya.'),
-    h('div', {class: 'acts'},
-      h('button', {class: 'm', onclick: () => save('laporan-kegiatan-' + stamp() + '.html', buildReport(), 'text/html;charset=utf-8')}, '⬇ Unduh (HTML)'),
-      h('button', {class: 'p', onclick: printReport}, '🖨 Cetak / Simpan PDF'),
-      h('button', {class: 'l', onclick: reportCsv}, '⬇ Excel/Sheets (CSV)'),
-      h('button', {onclick: () => { showReport = false; render(); }}, 'Tutup')));
-}
+      }
+      function unduhFile(name, content, type) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([content], { type }));
+        a.download = name;
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      }
+      const tanggalUntukNamaFile = () => new Date().toISOString().slice(0, 10);
+      function cetakLaporan() {
+        const urlLaporan = URL.createObjectURL(
+          new Blob([buatHtmlLaporan(true)], { type: 'text/html;charset=utf-8' }),
+        );
+        const w = window.open(urlLaporan, '_blank');
+        setTimeout(() => URL.revokeObjectURL(urlLaporan), 60000);
+        if (!w)
+          alert(
+            'Pop-up diblokir. Izinkan pop-up untuk situs ini, atau gunakan tombol Unduh (HTML).',
+          );
+      }
+      function unduhLaporanCsv() {
+        const kutipCsv = v => {
+          let x = String(v == null ? '' : v);
+          if (/^[=+\-@\t\r]/.test(x)) x = "'" + x;
+          return '"' + x.replace(/"/g, '""') + '"';
+        };
+        const r = [
+          [
+            'Kegiatan',
+            'Status kegiatan',
+            'Tanggal',
+            'Lokasi',
+            'Tugas',
+            'Status tugas',
+            'Dikerjakan oleh',
+            'NIP',
+            'Waktu',
+            'Komentar',
+          ],
+        ];
+        data.kegiatan.forEach(k => {
+          const s = hitungStatus(k);
+          if (!s.jumlahTugas) r.push([k.judul, NAMA_STATUS[s.status], k.tanggal, k.lokasi, '', '', '', '', '', '']);
+          s.daftarTugas.forEach(t =>
+            r.push([
+              k.judul,
+              NAMA_STATUS[s.status],
+              k.tanggal,
+              k.lokasi,
+              t.teks,
+              t.selesai ? 'Sudah' : 'Belum',
+              t.nama,
+              t.nip,
+              t.waktu ? new Date(t.waktu).toLocaleString('id-ID') : '',
+              (t.komentar || []).map(c => c.nama + ': ' + c.teks).join(' | '),
+            ]),
+          );
+        });
+        unduhFile(
+          'laporan-kegiatan-' + tanggalUntukNamaFile() + '.csv',
+          '\ufeff' + r.map(a => a.map(kutipCsv).join(',')).join('\n'),
+          'text/csv;charset=utf-8',
+        );
+      }
+      function panelLaporan() {
+        return buatElemen(
+          'div',
+          { class: 'card' },
+          buatElemen('h2', {}, '📄 Laporan Kegiatan'),
+          buatElemen(
+            'p',
+            { class: 'mu' },
+            'Status mengikuti tanggal kegiatan: sudah berjalan (tanggal hari ini atau lewat) dan belum berjalan (tanggal akan datang atau belum ditentukan), lengkap dengan tugas dan nama pengerjanya.',
+          ),
+          buatElemen(
+            'div',
+            { class: 'baris-aksi' },
+            buatElemen(
+              'button',
+              {
+                class: 'm',
+                onclick: () =>
+                  unduhFile(
+                    'laporan-kegiatan-' + tanggalUntukNamaFile() + '.html',
+                    buatHtmlLaporan(),
+                    'text/html;charset=utf-8',
+                  ),
+              },
+              '⬇ Unduh (HTML)',
+            ),
+            buatElemen('button', { class: 'p', onclick: cetakLaporan }, '🖨 Cetak / Simpan PDF'),
+            buatElemen('button', { class: 'l', onclick: unduhLaporanCsv }, '⬇ Excel/Sheets (CSV)'),
+            buatElemen(
+              'button',
+              {
+                onclick: () => {
+                  tampilLaporan = false;
+                  gambarUlang();
+                },
+              },
+              'Tutup',
+            ),
+          ),
+        );
+      }
 
-const pinInput = (ph, auto) => h('input', {placeholder: ph, type: 'password', inputMode: 'numeric', maxLength: 12, autocomplete: auto || 'off'});
-const okPin = v => /^\d{4,12}$/.test(v);
-const onEnter = (els, fn) => els.forEach(i => i.addEventListener('keydown', e => e.key === 'Enter' && fn()));
-const link = (t, fn) => h('a', {href: '#', onclick: e => { e.preventDefault(); fn(); }}, t);
+      const inputPin = (ph, auto) =>
+        buatElemen('input', {
+          placeholder: ph,
+          type: 'password',
+          inputMode: 'numeric',
+          maxLength: 12,
+          autocomplete: auto || 'off',
+        });
+      const pinValid = v => /^\d{4,12}$/.test(v);
+      const saatTekanEnter = (els, fn) =>
+        els.forEach(i => i.addEventListener('keydown', e => e.key === 'Enter' && fn()));
+      const tautanKlik = (t, fn) =>
+        buatElemen(
+          'a',
+          {
+            href: '#',
+            onclick: e => {
+              e.preventDefault();
+              fn();
+            },
+          },
+          t,
+        );
 
-function renderRegister(mode = 'masuk') {
-  const judul = {masuk: 'Masuk', daftar: 'Daftar Akun Baru', lama: 'Buat PIN untuk Akun Lama'}[mode];
-  const n = h('input', {placeholder: 'Nama lengkap', autocomplete: 'name'});
-  const nip = h('input', {placeholder: 'NIP', inputMode: 'numeric', autocomplete: 'off'});
-  const pin = pinInput(mode === 'masuk' ? 'PIN' : 'Buat PIN (minimal 4 digit)', mode === 'masuk' ? 'current-password' : 'new-password');
-  const pin2 = pinInput('Ulangi PIN', 'new-password');
-  const tq = h('input', {placeholder: 'Pertanyaan pengaman buatan sendiri', maxLength: 150, autocomplete: 'off'});
-  const ja = h('input', {placeholder: 'Jawaban pertanyaan itu', maxLength: 100, autocomplete: 'off'});
-  const err = h('p', {class: 'mu'});
-  const go = async () => {
-    const pv = pin.value.trim();
-    if (mode !== 'masuk') {
-      if (!okPin(pv)) { err.textContent = 'PIN minimal 4 digit angka.'; return; }
-      if (pv !== pin2.value.trim()) { err.textContent = 'Ulangi PIN tidak sama.'; return; }
-      if (tq.value.trim().length < 5 || ja.value.trim().length < 2) { err.textContent = 'Isi pertanyaan pengaman (min. 5 huruf) dan jawabannya.'; return; }
-    }
-    err.textContent = 'Memproses…';
-    try {
-      const j = await api({masuk: 'login', daftar: 'register', lama: 'claimPin'}[mode], {nama: n.value, nip: nip.value, pin: pv, tanya: tq.value, jawab: ja.value});
-      me = j.user; store(me); data = await api('list'); render();
-    } catch (e) { err.textContent = e.message; }
-  };
-  const fields = mode === 'masuk' ? [n, pin] : [n, nip, pin, pin2, tq, ja];
-  onEnter(fields, go);
-  const tab = (m, l) => h('button', {class: mode === m ? 'on' : '', onclick: () => renderRegister(m)}, l);
-  mount(h('div', {class: 'card'}, h('h1', {}, judul),
-    mode !== 'lama' && h('div', {class: 'tabs', style: 'margin-top:12px'}, tab('masuk', 'Masuk'), tab('daftar', 'Daftar')),
-    h('p', {class: 'mu'}, mode === 'masuk' ? 'Masuk dengan Nama dan PIN Anda.' : mode === 'daftar' ? 'Isi Nama, NIP, lalu buat PIN (minimal 4 digit angka). Buat juga pertanyaan dan jawaban pengaman milik Anda sendiri; dipakai bila suatu saat lupa PIN.' : 'Untuk akun yang terdaftar sebelum ada PIN: isi Nama dan NIP yang terdaftar, buat PIN, lalu buat pertanyaan dan jawaban pengaman.'),
-    fields, err, h('button', {class: 'p', onclick: go}, mode === 'masuk' ? 'Masuk' : mode === 'daftar' ? 'Daftar' : 'Simpan PIN'),
-    h('p', {class: 'mu', style: 'margin-top:12px'},
-      mode === 'masuk' && [link('Lupa PIN?', () => renderLupa()), ' · '],
-      mode === 'lama' ? link('← Kembali', () => renderRegister('masuk')) : link('Akun lama (belum punya PIN)? Buat PIN', () => renderRegister('lama')))));
-}
+      function tampilkanFormMasuk(mode = 'masuk') {
+        const judul = {
+          masuk: 'Masuk',
+          daftar: 'Daftar Akun Baru',
+          lama: 'Buat PIN untuk Akun Lama',
+        }[mode];
+        const n = buatElemen('input', { placeholder: 'Nama lengkap', autocomplete: 'name' });
+        const nip = buatElemen('input', { placeholder: 'NIP', inputMode: 'numeric', autocomplete: 'off' });
+        const pin = inputPin(
+          mode === 'masuk' ? 'PIN' : 'Buat PIN (minimal 4 digit)',
+          mode === 'masuk' ? 'current-password' : 'new-password',
+        );
+        const pin2 = inputPin('Ulangi PIN', 'new-password');
+        const tq = buatElemen('input', {
+          placeholder: 'Pertanyaan pengaman buatan sendiri',
+          maxLength: 150,
+          autocomplete: 'off',
+        });
+        const ja = buatElemen('input', {
+          placeholder: 'Jawaban pertanyaan itu',
+          maxLength: 100,
+          autocomplete: 'off',
+        });
+        const err = buatElemen('p', { class: 'mu' });
+        const kirimForm = async () => {
+          const pv = pin.value.trim();
+          if (mode !== 'masuk') {
+            if (!pinValid(pv)) {
+              err.textContent = 'PIN minimal 4 digit angka.';
+              return;
+            }
+            if (pv !== pin2.value.trim()) {
+              err.textContent = 'Ulangi PIN tidak sama.';
+              return;
+            }
+            if (tq.value.trim().length < 5 || ja.value.trim().length < 2) {
+              err.textContent = 'Isi pertanyaan pengaman (min. 5 huruf) dan jawabannya.';
+              return;
+            }
+          }
+          err.textContent = 'Memproses…';
+          try {
+            const j = await panggilApi({ masuk: 'login', daftar: 'register', lama: 'claimPin' }[mode], {
+              nama: n.value,
+              nip: nip.value,
+              pin: pv,
+              tanya: tq.value,
+              jawab: ja.value,
+            });
+            penggunaAktif = j.user;
+            simpanSesiLokal(penggunaAktif);
+            data = await panggilApi('list');
+            gambarUlang();
+          } catch (e) {
+            err.textContent = e.message;
+          }
+        };
+        const fields = mode === 'masuk' ? [n, pin] : [n, nip, pin, pin2, tq, ja];
+        saatTekanEnter(fields, kirimForm);
+        const tombolTab = (m, l) =>
+          buatElemen('button', { class: mode === m ? 'on' : '', onclick: () => tampilkanFormMasuk(m) }, l);
+        tampilkan(
+          buatElemen(
+            'div',
+            { class: 'card' },
+            buatElemen('h1', {}, judul),
+            mode !== 'lama' &&
+              buatElemen(
+                'div',
+                { class: 'tabs', style: 'margin-top:12px' },
+                tombolTab('masuk', 'Masuk'),
+                tombolTab('daftar', 'Daftar'),
+              ),
+            buatElemen(
+              'p',
+              { class: 'mu' },
+              mode === 'masuk'
+                ? 'Masuk dengan Nama dan PIN Anda.'
+                : mode === 'daftar'
+                  ? 'Isi Nama, NIP, lalu buat PIN (minimal 4 digit angka). Buat juga pertanyaan dan jawaban pengaman milik Anda sendiri; dipakai bila suatu saat lupa PIN.'
+                  : 'Untuk akun yang terdaftar sebelum ada PIN: isi Nama dan NIP yang terdaftar, buat PIN, lalu buat pertanyaan dan jawaban pengaman.',
+            ),
+            fields,
+            err,
+            buatElemen(
+              'button',
+              { class: 'p', onclick: kirimForm },
+              mode === 'masuk' ? 'Masuk' : mode === 'daftar' ? 'Daftar' : 'Simpan PIN',
+            ),
+            buatElemen(
+              'p',
+              { class: 'mu', style: 'margin-top:12px' },
+              mode === 'masuk' && [tautanKlik('Lupa PIN?', () => tampilkanLupaPin()), ' · '],
+              mode === 'lama'
+                ? tautanKlik('← Kembali', () => tampilkanFormMasuk('masuk'))
+                : tautanKlik('Akun lama (belum punya PIN)? Buat PIN', () => tampilkanFormMasuk('lama')),
+            ),
+          ),
+        );
+      }
 
-function renderLupa(step = 1, nama = '', nip = '', tanya = '') {
-  const err = h('p', {class: 'mu'}), back = link('← Kembali masuk', () => renderRegister('masuk'));
-  if (step === 1) {
-    const n = h('input', {placeholder: 'Nama lengkap'}), p = h('input', {placeholder: 'NIP', inputMode: 'numeric'});
-    const go = async () => {
-      err.textContent = 'Memeriksa…';
-      try { const j = await api('tanyaPengaman', {nama: n.value, nip: p.value}); renderLupa(2, n.value, p.value, j.tanya); }
-      catch (e) { err.textContent = e.message; }
-    };
-    onEnter([n, p], go);
-    mount(h('div', {class: 'card'}, h('h1', {}, 'Lupa PIN'), h('p', {class: 'mu'}, 'Isi Nama dan NIP Anda. Kami akan menampilkan pertanyaan pengaman yang Anda buat sendiri.'),
-      n, p, err, h('button', {class: 'p', onclick: go}, 'Lanjut'), h('p', {class: 'mu', style: 'margin-top:12px'}, back)));
-  } else {
-    const a = h('input', {placeholder: 'Jawaban Anda', autocomplete: 'off'}), pin = pinInput('PIN baru (minimal 4 digit)', 'new-password'), pin2 = pinInput('Ulangi PIN baru', 'new-password');
-    const go = async () => {
-      const pv = pin.value.trim();
-      if (!okPin(pv)) { err.textContent = 'PIN minimal 4 digit angka.'; return; }
-      if (pv !== pin2.value.trim()) { err.textContent = 'Ulangi PIN tidak sama.'; return; }
-      err.textContent = 'Memproses…';
-      try { const j = await api('lupaPin', {nama, nip, jawab: a.value, pinBaru: pv}); me = j.user; store(me); data = await api('list'); render(); }
-      catch (e) { err.textContent = e.message; }
-    };
-    onEnter([a, pin, pin2], go);
-    mount(h('div', {class: 'card'}, h('h1', {}, 'Reset PIN'), h('p', {class: 'mu'}, 'Pertanyaan pengaman Anda:'), h('p', {style: 'font-weight:600;word-break:break-word'}, tanya),
-      a, pin, pin2, err, h('button', {class: 'p', onclick: go}, 'Reset PIN dan Masuk'), h('p', {class: 'mu', style: 'margin-top:12px'}, back)));
-  }
-}
+      function tampilkanLupaPin(step = 1, nama = '', nip = '', tanya = '') {
+        const err = buatElemen('p', { class: 'mu' }),
+          tautanKembali = tautanKlik('← Kembali masuk', () => tampilkanFormMasuk('masuk'));
+        if (step === 1) {
+          const n = buatElemen('input', { placeholder: 'Nama lengkap' }),
+            p = buatElemen('input', { placeholder: 'NIP', inputMode: 'numeric' });
+          const kirimForm = async () => {
+            err.textContent = 'Memeriksa…';
+            try {
+              const j = await panggilApi('tanyaPengaman', { nama: n.value, nip: p.value });
+              tampilkanLupaPin(2, n.value, p.value, j.tanya);
+            } catch (e) {
+              err.textContent = e.message;
+            }
+          };
+          saatTekanEnter([n, p], kirimForm);
+          tampilkan(
+            buatElemen(
+              'div',
+              { class: 'card' },
+              buatElemen('h1', {}, 'Lupa PIN'),
+              buatElemen(
+                'p',
+                { class: 'mu' },
+                'Isi Nama dan NIP Anda. Kami akan menampilkan pertanyaan pengaman yang Anda buat sendiri.',
+              ),
+              n,
+              p,
+              err,
+              buatElemen('button', { class: 'p', onclick: kirimForm }, 'Lanjut'),
+              buatElemen('p', { class: 'mu', style: 'margin-top:12px' }, tautanKembali),
+            ),
+          );
+        } else {
+          const a = buatElemen('input', { placeholder: 'Jawaban Anda', autocomplete: 'off' }),
+            pin = inputPin('PIN baru (minimal 4 digit)', 'new-password'),
+            pin2 = inputPin('Ulangi PIN baru', 'new-password');
+          const kirimForm = async () => {
+            const pv = pin.value.trim();
+            if (!pinValid(pv)) {
+              err.textContent = 'PIN minimal 4 digit angka.';
+              return;
+            }
+            if (pv !== pin2.value.trim()) {
+              err.textContent = 'Ulangi PIN tidak sama.';
+              return;
+            }
+            err.textContent = 'Memproses…';
+            try {
+              const j = await panggilApi('lupaPin', { nama, nip, jawab: a.value, pinBaru: pv });
+              penggunaAktif = j.user;
+              simpanSesiLokal(penggunaAktif);
+              data = await panggilApi('list');
+              gambarUlang();
+            } catch (e) {
+              err.textContent = e.message;
+            }
+          };
+          saatTekanEnter([a, pin, pin2], kirimForm);
+          tampilkan(
+            buatElemen(
+              'div',
+              { class: 'card' },
+              buatElemen('h1', {}, 'Reset PIN'),
+              buatElemen('p', { class: 'mu' }, 'Pertanyaan pengaman Anda:'),
+              buatElemen('p', { style: 'font-weight:600;word-break:break-word' }, tanya),
+              a,
+              pin,
+              pin2,
+              err,
+              buatElemen('button', { class: 'p', onclick: kirimForm }, 'Reset PIN dan Masuk'),
+              buatElemen('p', { class: 'mu', style: 'margin-top:12px' }, tautanKembali),
+            ),
+          );
+        }
+      }
 
-// ---------- Profil ----------
-function openProfil() {
-  showProfil = !showProfil; showReport = false; showForm = false; render();
-  if (showProfil) api('getProfil').then(j => { profil = j.profil; if (showProfil) render(); }).catch(e => alert(e.message));
-}
-function profilPanel() {
-  const m1 = h('p', {class: 'mu'}), m2 = h('p', {class: 'mu'}), cur = h('div', {class: 'mu'}, profil ? (profil.tanya ? 'Saat ini: ' + profil.tanya : 'Belum diatur. Atur agar Anda bisa mereset PIN sendiri.') : 'Memuat…');
-  const lama = pinInput('PIN saat ini'), baru = pinInput('PIN baru (minimal 4 digit)', 'new-password'), baru2 = pinInput('Ulangi PIN baru', 'new-password');
-  const savePin = async () => {
-    const b = baru.value.trim();
-    if (!okPin(b)) { m1.textContent = 'PIN baru minimal 4 digit angka.'; return; }
-    if (b !== baru2.value.trim()) { m1.textContent = 'Ulangi PIN baru tidak sama.'; return; }
-    m1.textContent = 'Menyimpan…';
-    try { await api('gantiPin', {pinLama: lama.value.trim(), pinBaru: b}); [lama, baru, baru2].forEach(i => i.value = ''); m1.textContent = '✓ PIN berhasil diganti. Perangkat lain perlu masuk ulang.'; }
-    catch (e) { m1.textContent = e.message; if (!me) render(); }
-  };
-  const q = h('input', {placeholder: 'Pertanyaan pengaman baru (buat sendiri)', maxLength: 150, autocomplete: 'off'}), a = h('input', {placeholder: 'Jawabannya', maxLength: 100, autocomplete: 'off'}), pq = pinInput('PIN saat ini');
-  const saveQ = async () => {
-    if (q.value.trim().length < 5 || a.value.trim().length < 2) { m2.textContent = 'Isi pertanyaan (min. 5 huruf) dan jawabannya.'; return; }
-    m2.textContent = 'Menyimpan…';
-    try { const j = await api('setPengaman', {pin: pq.value.trim(), tanya: q.value, jawab: a.value}); profil = {tanya: j.tanya}; cur.textContent = 'Saat ini: ' + j.tanya; [q, a, pq].forEach(i => i.value = ''); m2.textContent = '✓ Pertanyaan pengaman disimpan.'; }
-    catch (e) { m2.textContent = e.message; if (!me) render(); }
-  };
-  return h('div', {class: 'card'}, h('h2', {}, '👤 Profil'), h('div', {class: 'mu'}, me.nama + ' · NIP ' + me.nip),
-    h('div', {class: 'grp'}, 'Ganti PIN'), lama, baru, baru2, m1, h('button', {class: 'm', onclick: savePin}, 'Simpan PIN baru'),
-    h('div', {class: 'grp', style: 'margin-top:18px'}, 'Pertanyaan pengaman (untuk lupa PIN)'), cur, q, a, pq, m2, h('button', {class: 'm', onclick: saveQ}, 'Simpan pertanyaan'),
-    h('div', {style: 'margin-top:14px'}, h('button', {onclick: () => { showProfil = false; render(); }}, 'Tutup')));
-}
+      // ---------- Profil ----------
+      function bukaTutupProfil() {
+        tampilProfil = !tampilProfil;
+        tampilLaporan = false;
+        tampilForm = false;
+        gambarUlang();
+        if (tampilProfil)
+          panggilApi('getProfil')
+            .then(j => {
+              profil = j.profil;
+              if (tampilProfil) gambarUlang();
+            })
+            .catch(e => alert(e.message));
+      }
+      function panelProfil() {
+        const m1 = buatElemen('p', { class: 'mu' }),
+          m2 = buatElemen('p', { class: 'mu' }),
+          cur = buatElemen(
+            'div',
+            { class: 'mu' },
+            profil
+              ? profil.tanya
+                ? 'Saat ini: ' + profil.tanya
+                : 'Belum diatur. Atur agar Anda bisa mereset PIN sendiri.'
+              : 'Memuat…',
+          );
+        const lama = inputPin('PIN saat ini'),
+          baru = inputPin('PIN baru (minimal 4 digit)', 'new-password'),
+          baru2 = inputPin('Ulangi PIN baru', 'new-password');
+        const simpanPinBaru = async () => {
+          const b = baru.value.trim();
+          if (!pinValid(b)) {
+            m1.textContent = 'PIN baru minimal 4 digit angka.';
+            return;
+          }
+          if (b !== baru2.value.trim()) {
+            m1.textContent = 'Ulangi PIN baru tidak sama.';
+            return;
+          }
+          m1.textContent = 'Menyimpan…';
+          try {
+            await panggilApi('gantiPin', { pinLama: lama.value.trim(), pinBaru: b });
+            [lama, baru, baru2].forEach(i => (i.value = ''));
+            m1.textContent = '✓ PIN berhasil diganti. Perangkat lain perlu masuk ulang.';
+          } catch (e) {
+            m1.textContent = e.message;
+            if (!penggunaAktif) gambarUlang();
+          }
+        };
+        const q = buatElemen('input', {
+            placeholder: 'Pertanyaan pengaman baru (buat sendiri)',
+            maxLength: 150,
+            autocomplete: 'off',
+          }),
+          a = buatElemen('input', { placeholder: 'Jawabannya', maxLength: 100, autocomplete: 'off' }),
+          pq = inputPin('PIN saat ini');
+        const simpanPertanyaan = async () => {
+          if (q.value.trim().length < 5 || a.value.trim().length < 2) {
+            m2.textContent = 'Isi pertanyaan (min. 5 huruf) dan jawabannya.';
+            return;
+          }
+          m2.textContent = 'Menyimpan…';
+          try {
+            const j = await panggilApi('setPengaman', {
+              pin: pq.value.trim(),
+              tanya: q.value,
+              jawab: a.value,
+            });
+            profil = { tanya: j.tanya };
+            cur.textContent = 'Saat ini: ' + j.tanya;
+            [q, a, pq].forEach(i => (i.value = ''));
+            m2.textContent = '✓ Pertanyaan pengaman disimpan.';
+          } catch (e) {
+            m2.textContent = e.message;
+            if (!penggunaAktif) gambarUlang();
+          }
+        };
+        return buatElemen(
+          'div',
+          { class: 'card' },
+          buatElemen('h2', {}, '👤 Profil'),
+          buatElemen('div', { class: 'mu' }, penggunaAktif.nama + ' · NIP ' + penggunaAktif.nip),
+          buatElemen('div', { class: 'grp' }, 'Ganti PIN'),
+          lama,
+          baru,
+          baru2,
+          m1,
+          buatElemen('button', { class: 'm', onclick: simpanPinBaru }, 'Simpan PIN baru'),
+          buatElemen(
+            'div',
+            { class: 'grp', style: 'margin-top:18px' },
+            'Pertanyaan pengaman (untuk lupa PIN)',
+          ),
+          cur,
+          q,
+          a,
+          pq,
+          m2,
+          buatElemen('button', { class: 'm', onclick: simpanPertanyaan }, 'Simpan pertanyaan'),
+          buatElemen(
+            'div',
+            { style: 'margin-top:14px' },
+            buatElemen(
+              'button',
+              {
+                onclick: () => {
+                  tampilProfil = false;
+                  gambarUlang();
+                },
+              },
+              'Tutup',
+            ),
+          ),
+        );
+      }
 
-function komBox(x) {
-  const inp = h('input', {placeholder: 'Tulis komentar…', maxLength: 500, onkeydown: e => e.key === 'Enter' && send()});
-  const send = () => { const v = inp.value.trim(); if (v) act('addKomentar', {tugasId: x.id, teks: v}); };
-  return h('div', {},
-    (x.komentar || []).map(c => h('div', {class: 'c'},
-      h('div', {style: 'min-width:0'}, h('b', {}, c.nama), ' ', h('small', {}, fmtT(c.waktu)), h('div', {style: 'word-break:break-word'}, c.teks)),
-      c.nip === me.nip && h('button', {class: 'x', onclick: () => confirm('Hapus komentar Anda?') && act('delKomentar', {id: c.id})}, '✕'))),
-    h('div', {class: 'add'}, inp, h('button', {class: 'm', onclick: send}, 'Kirim')));
-}
+      // Menampilkan komentar sebuah tugas dan kolom komentar baru; tombol hapus hanya muncul pada komentar milik sendiri.
+      function kotakKomentar(x) {
+        const inp = buatElemen('input', {
+          placeholder: 'Tulis komentar…',
+          maxLength: 500,
+          onkeydown: e => e.key === 'Enter' && kirimKomentar(),
+        });
+        const kirimKomentar = () => {
+          const v = inp.value.trim();
+          if (!v) return;
+          inp.value = '';
+          jalankanAksi('addKomentar', { tugasId: x.id, teks: v });
+        };
+        return buatElemen(
+          'div',
+          {},
+          (x.komentar || []).map(c =>
+            buatElemen(
+              'div',
+              { class: 'c' },
+              buatElemen(
+                'div',
+                { style: 'min-width:0' },
+                buatElemen('b', {}, c.nama),
+                ' ',
+                buatElemen('small', {}, formatWaktu(c.waktu)),
+                buatElemen('div', { style: 'word-break:break-word' }, c.teks),
+              ),
+              c.nip === penggunaAktif.nip &&
+                buatElemen(
+                  'button',
+                  {
+                    class: 'x',
+                    onclick: () =>
+                      confirm('Hapus komentar Anda?') && jalankanAksi('delKomentar', { id: c.id }),
+                  },
+                  '✕',
+                ),
+            ),
+          ),
+          buatElemen('div', { class: 'add' }, inp, buatElemen('button', { class: 'm', onclick: kirimKomentar }, 'Kirim')),
+        );
+      }
 
-function card(k) {
-  const own = !!k.milik, t = data.tugas.filter(x => x.kegiatanId === k.id), todo = t.filter(x => !x.selesai), done = t.filter(x => x.selesai);
-  const row = x => {
-    const open = !!openKom[x.id], nk = (x.komentar || []).length;
-    return h('div', {class: 't' + (x.selesai ? ' done' : '')},
-      h('input', {type: 'checkbox', checked: x.selesai, onchange: e => act('toggleTugas', {id: x.id, selesai: e.target.checked})}),
-      h('div', {style: 'flex:1;min-width:0'}, h('div', {class: 'tx'}, x.teks),
-        x.selesai && h('div', {class: 'who'}, '✓ Dikerjakan oleh ' + x.nama + ' (NIP ' + x.nip + ') · ' + fmtT(x.waktu)),
-        h('div', {}, h('button', {class: 'kb', onclick: () => { openKom[x.id] = !open; render(); }}, '💬 ' + (nk ? nk + ' komentar' : 'Komentar') + (open ? ' ▲' : ' ▼'))),
-        open && komBox(x)),
-      own && h('button', {class: 'x', onclick: () => confirm('Hapus tugas ini?') && act('delTugas', {id: x.id})}, '✕'));
-  };
-  const inp = h('input', {placeholder: 'Tambah tugas baru…', onkeydown: e => e.key === 'Enter' && add()});
-  const add = () => { const v = inp.value.trim(); if (v) act('addTugas', {kegiatanId: k.id, teks: v}); };
-  return h('div', {class: 'card'},
-    h('div', {class: 'top', style: 'margin:0 0 6px'},
-      h('div', {}, h('h2', {}, k.judul), badge(k), ' ', h('span', {class: 'badge ' + (own ? 'own' : 'oth')}, own ? 'Kegiatan Anda' : 'Dibuat oleh ' + (k.pembuat || '-'))),
-      own && h('button', {class: 'x', onclick: () => confirm('Hapus kegiatan beserta tugasnya?') && act('delKegiatan', {id: k.id})}, 'Hapus')),
-    h('div', {class: 'mu'}, '📅 ' + fmt(k.tanggal) + '  ·  📍 ' + (k.lokasi || 'Lokasi belum ditentukan')),
-    k.deskripsi && h('p', {}, k.deskripsi),
-    h('div', {class: 'bar'}, h('i', {style: 'width:' + (t.length ? Math.round(done.length / t.length * 100) : 0) + '%'})),
-    h('div', {class: 'mu'}, done.length + ' dari ' + t.length + ' tugas selesai'),
-    h('div', {class: 'grp'}, 'Harus dikerjakan (' + todo.length + ')'), todo.length ? todo.map(row) : h('div', {class: 'mu'}, 'Tidak ada.'),
-    h('div', {class: 'grp'}, 'Sudah dikerjakan (' + done.length + ')'), done.length ? done.map(row) : h('div', {class: 'mu'}, 'Belum ada.'),
-    own ? h('div', {class: 'add'}, inp, h('button', {class: 'm', onclick: add}, 'Tambah'))
-        : h('div', {class: 'note'}, 'Kegiatan ini dibuat oleh ' + (k.pembuat || 'pengguna lain') + '. Anda dapat mencentang tugas dan memberi komentar; menambah atau menghapus hanya oleh pembuatnya.'));
-}
+      // Membuat kartu satu kegiatan (progres dan daftar tugas). Tombol hapus dan kolom tambah tugas hanya untuk pemilik kegiatan.
+      function kartuKegiatan(k) {
+        const own = !!k.milik,
+          t = data.tugas.filter(x => x.kegiatanId === k.id),
+          todo = t.filter(x => !x.selesai),
+          done = t.filter(x => x.selesai);
+        const barisTugas = x => {
+          const open = !!komentarTerbuka[x.id],
+            nk = (x.komentar || []).length;
+          return buatElemen(
+            'div',
+            { class: 't' + (x.selesai ? ' done' : '') },
+            buatElemen('input', {
+              type: 'checkbox',
+              checked: x.selesai,
+              onchange: e => jalankanAksi('toggleTugas', { id: x.id, selesai: e.target.checked }),
+            }),
+            buatElemen(
+              'div',
+              { style: 'flex:1;min-width:0' },
+              buatElemen('div', { class: 'tx' }, x.teks),
+              x.selesai &&
+                buatElemen(
+                  'div',
+                  { class: 'who' },
+                  '✓ Dikerjakan oleh ' + x.nama + ' (NIP ' + x.nip + ') · ' + formatWaktu(x.waktu),
+                ),
+              buatElemen(
+                'div',
+                {},
+                buatElemen(
+                  'button',
+                  {
+                    class: 'kb',
+                    onclick: () => {
+                      komentarTerbuka[x.id] = !open;
+                      gambarUlang();
+                    },
+                  },
+                  '💬 ' + (nk ? nk + ' komentar' : 'Komentar') + (open ? ' ▲' : ' ▼'),
+                ),
+              ),
+              open && kotakKomentar(x),
+            ),
+            own &&
+              buatElemen(
+                'button',
+                {
+                  class: 'x',
+                  onclick: () => confirm('Hapus tugas ini?') && jalankanAksi('delTugas', { id: x.id }),
+                },
+                '✕',
+              ),
+          );
+        };
+        const inp = buatElemen('input', {
+          placeholder: 'Tambah tugas baru…',
+          onkeydown: e => e.key === 'Enter' && tambahTugas(),
+        });
+        const tambahTugas = () => {
+          const v = inp.value.trim();
+          if (!v) return;
+          inp.value = '';
+          jalankanAksi('addTugas', { kegiatanId: k.id, teks: v });
+        };
+        return buatElemen(
+          'div',
+          { class: 'card' },
+          buatElemen(
+            'div',
+            { class: 'top', style: 'margin:0 0 6px' },
+            buatElemen(
+              'div',
+              {},
+              buatElemen('h2', {}, k.judul),
+              lencanaStatus(k),
+              ' ',
+              buatElemen(
+                'span',
+                { class: 'badge ' + (own ? 'own' : 'oth') },
+                own ? 'Kegiatan Anda' : 'Dibuat oleh ' + (k.pembuat || '-'),
+              ),
+            ),
+            own &&
+              buatElemen(
+                'button',
+                {
+                  class: 'x',
+                  onclick: () =>
+                    confirm('Hapus kegiatan beserta tugasnya?') && jalankanAksi('delKegiatan', { id: k.id }),
+                },
+                'Hapus',
+              ),
+          ),
+          buatElemen(
+            'div',
+            { class: 'mu' },
+            '📅 ' + formatTanggal(k.tanggal) + '  ·  📍 ' + (k.lokasi || 'Lokasi belum ditentukan'),
+          ),
+          k.deskripsi && buatElemen('p', {}, k.deskripsi),
+          buatElemen(
+            'div',
+            { class: 'bar' },
+            buatElemen('i', {
+              style: 'width:' + (t.length ? Math.round((done.length / t.length) * 100) : 0) + '%',
+            }),
+          ),
+          buatElemen('div', { class: 'mu' }, done.length + ' dari ' + t.length + ' tugas selesai'),
+          buatElemen('div', { class: 'grp' }, 'Harus dikerjakan (' + todo.length + ')'),
+          todo.length ? todo.map(barisTugas) : buatElemen('div', { class: 'mu' }, 'Tidak ada.'),
+          buatElemen('div', { class: 'grp' }, 'Sudah dikerjakan (' + done.length + ')'),
+          done.length ? done.map(barisTugas) : buatElemen('div', { class: 'mu' }, 'Belum ada.'),
+          own
+            ? buatElemen('div', { class: 'add' }, inp, buatElemen('button', { class: 'm', onclick: tambahTugas }, 'Tambah'))
+            : buatElemen(
+                'div',
+                { class: 'note' },
+                'Kegiatan ini dibuat oleh ' +
+                  (k.pembuat || 'pengguna lain') +
+                  '. Anda dapat mencentang tugas dan memberi komentar; menambah atau menghapus hanya oleh pembuatnya.',
+              ),
+        );
+      }
 
-function form() {
-  const tpl = data.template || [], cbs = tpl.map(() => h('input', {type: 'checkbox', checked: true}));
-  const j = h('input', {placeholder: 'Nama kegiatan (apa)'}), tg = h('input', {type: 'date'}),
-    lk = h('input', {placeholder: 'Lokasi (di mana)'}), ds = h('textarea', {rows: 2, placeholder: 'Keterangan (opsional)'});
-  return h('div', {class: 'card'}, h('h2', {}, 'Kegiatan Baru'), j, h('div', {class: 'row'}, tg, lk), ds,
-    tpl.length > 0 && [h('div', {class: 'grp'}, 'Tugas template (hilangkan centang bila tidak diperlukan)'),
-      tpl.map((t, i) => h('label', {class: 't', style: 'cursor:pointer;align-items:center'}, cbs[i], h('span', {class: 'tx'}, t)))],
-    h('div', {class: 'note'}, 'Setelah dibuat, hanya Anda yang dapat menambah atau menghapus tugas di kegiatan ini. Pengguna lain dapat mencentang dan berkomentar.'),
-    h('div', {style: 'margin-top:12px'},
-    h('button', {class: 'm', onclick: () => { if (!j.value.trim()) return j.focus(); showForm = false;
-      act('addKegiatan', {judul: j.value.trim(), tanggal: tg.value, lokasi: lk.value.trim(), deskripsi: ds.value.trim(),
-        template: cbs.map((c, i) => c.checked ? i : -1).filter(i => i >= 0)}); }}, 'Simpan'), ' ',
-    h('button', {onclick: () => { showForm = false; render(); }}, 'Batal')));
-}
+      // Form pembuatan kegiatan baru beserta daftar centang tugas template dari server.
+      function formKegiatanBaru() {
+        const tpl = data.template || [],
+          cbs = tpl.map(() => buatElemen('input', { type: 'checkbox', checked: true }));
+        const j = buatElemen('input', { placeholder: 'Nama kegiatan (apa)' }),
+          tg = buatElemen('input', { type: 'date' }),
+          lk = buatElemen('input', { placeholder: 'Lokasi (di mana)' }),
+          ds = buatElemen('textarea', { rows: 2, placeholder: 'Keterangan (opsional)' });
+        return buatElemen(
+          'div',
+          { class: 'card' },
+          buatElemen('h2', {}, 'Kegiatan Baru'),
+          j,
+          buatElemen('div', { class: 'row' }, tg, lk),
+          ds,
+          tpl.length > 0 && [
+            buatElemen('div', { class: 'grp' }, 'Tugas template (hilangkan centang bila tidak diperlukan)'),
+            tpl.map((t, i) =>
+              buatElemen(
+                'label',
+                { class: 't', style: 'cursor:pointer;align-items:center' },
+                cbs[i],
+                buatElemen('span', { class: 'tx' }, t),
+              ),
+            ),
+          ],
+          buatElemen(
+            'div',
+            { class: 'note' },
+            'Setelah dibuat, hanya Anda yang dapat menambah atau menghapus tugas di kegiatan ini. Pengguna lain dapat mencentang dan berkomentar.',
+          ),
+          buatElemen(
+            'div',
+            { style: 'margin-top:12px' },
+            buatElemen(
+              'button',
+              {
+                class: 'm',
+                onclick: () => {
+                  if (!j.value.trim()) return j.focus();
+                  const isiKegiatan = {
+                    judul: j.value.trim(),
+                    tanggal: tg.value,
+                    lokasi: lk.value.trim(),
+                    deskripsi: ds.value.trim(),
+                    template: cbs.map((c, i) => (c.checked ? i : -1)).filter(i => i >= 0),
+                  };
+                  tampilForm = false;
+                  gambarUlang(); // form ditutup sekarang supaya tidak bisa diklik dua kali
+                  jalankanAksi('addKegiatan', isiKegiatan);
+                },
+              },
+              'Simpan',
+            ),
+            ' ',
+            buatElemen(
+              'button',
+              {
+                onclick: () => {
+                  tampilForm = false;
+                  gambarUlang();
+                },
+              },
+              'Batal',
+            ),
+          ),
+        );
+      }
 
-function render() {
-  const y = window.scrollY;
-  me ? renderMain() : renderRegister();
-  window.scrollTo(0, y);
-}
-function renderMain() {
-  const all = data.kegiatan.map(k => ({k, ...stat(k)})), c = i => all.filter(x => x.st === i).length;
-  const list = all.filter(x => tab === 'semua' || (tab === 'belum' ? x.st === 0 : tab === 'berjalan' ? x.st === 1 : x.st === 2))
-    .sort((a, b) => (a.k.tanggal || '9999').localeCompare(b.k.tanggal || '9999')).map(x => x.k);
-  const chip = (n, l, bg, fg) => h('div', {class: 'st', style: 'background:' + bg + ';color:' + fg}, h('b', {}, n), h('span', {}, l));
-  mount(
-    h('div', {class: 'top'}, h('div', {}, h('h1', {}, '🗓 Penyusun Kegiatan'),
-      h('div', {class: 'mu'}, me.nama + ' · NIP ' + me.nip + ' · ' + data.pengguna + ' pengguna · ',
-        h('a', {href: '#', onclick: e => { e.preventDefault(); api('logout').catch(() => {}); store(null); me = null; showProfil = false; profil = null; render(); }}, 'Keluar'))),
-      h('div', {class: 'acts'}, h('button', {onclick: openProfil}, '👤 Profil'), h('button', {class: 'l', onclick: () => { showReport = !showReport; showProfil = false; render(); }}, '📄 Laporan'),
-        h('button', {class: 'p', onclick: () => { showForm = true; render(); }}, '+ Kegiatan'))),
-    h('div', {class: 'stats'}, chip(all.length, 'Total kegiatan', '#ebe3f7', '#7459a8'), chip(c(0), 'Belum berjalan', '#fde6d8', '#b46a3c'),
-      chip(c(1), 'Sedang berjalan', '#dbe8fb', '#4d74b0'), chip(c(2), 'Sudah berjalan', '#d9f1e6', '#3b8a67')),
-    showProfil && profilPanel(),
-    showReport && reportPanel(),
-    h('div', {class: 'tabs'}, [['semua', 'Semua'], ['belum', 'Belum berjalan'], ['berjalan', 'Sedang berjalan'], ['selesai', 'Sudah berjalan']].map(([k, l]) =>
-      h('button', {class: tab === k ? 'on' : '', onclick: () => { tab = k; render(); }}, l))),
-    showForm && form(),
-    list.length ? list.map(card) : h('div', {class: 'card mu'}, 'Belum ada kegiatan.'));
-}
+      // Menggambar ulang seluruh tampilan sambil mempertahankan posisi gulir.
+      function gambarUlang() {
+        const y = window.scrollY;
+        penggunaAktif ? tampilkanHalamanUtama() : tampilkanFormMasuk();
+        window.scrollTo(0, y);
+      }
+      function tampilkanHalamanUtama() {
+        const all = data.kegiatan.map(k => ({ k, ...hitungStatus(k) })),
+          hitungPerStatus = i => all.filter(x => x.status === i).length;
+        const list = all
+          .filter(
+            x =>
+              tab === 'semua' ||
+              (tab === 'belum' ? x.status === 0 : tab === 'berjalan' ? x.status === 1 : x.status === 2),
+          )
+          .sort((a, b) => (a.k.tanggal || '9999').localeCompare(b.k.tanggal || '9999'))
+          .map(x => x.k);
+        const kotakStatistik = (n, l, bg, fg) =>
+          buatElemen(
+            'div',
+            { class: 'st', style: 'background:' + bg + ';color:' + fg },
+            buatElemen('b', {}, n),
+            buatElemen('span', {}, l),
+          );
+        tampilkan(
+          buatElemen(
+            'div',
+            { class: 'top' },
+            buatElemen(
+              'div',
+              {},
+              buatElemen('h1', {}, '🗓 Penyusun Kegiatan'),
+              buatElemen(
+                'div',
+                { class: 'mu' },
+                penggunaAktif.nama + ' · NIP ' + penggunaAktif.nip + ' · ' + data.pengguna + ' pengguna · ',
+                buatElemen(
+                  'a',
+                  {
+                    href: '#',
+                    onclick: e => {
+                      e.preventDefault();
+                      panggilApi('logout').catch(() => {});
+                      simpanSesiLokal(null);
+                      penggunaAktif = null;
+                      tampilProfil = false;
+                      tampilLaporan = false;
+                      tampilForm = false;
+                      komentarTerbuka = {};
+                      profil = null;
+                      gambarUlang();
+                    },
+                  },
+                  'Keluar',
+                ),
+              ),
+            ),
+            buatElemen(
+              'div',
+              { class: 'baris-aksi' },
+              buatElemen('button', { onclick: bukaTutupProfil }, '👤 Profil'),
+              buatElemen(
+                'button',
+                {
+                  class: 'l',
+                  onclick: () => {
+                    tampilLaporan = !tampilLaporan;
+                    tampilProfil = false;
+                    gambarUlang();
+                  },
+                },
+                '📄 Laporan',
+              ),
+              buatElemen(
+                'button',
+                {
+                  class: 'p',
+                  onclick: () => {
+                    tampilForm = true;
+                    gambarUlang();
+                  },
+                },
+                '+ Kegiatan',
+              ),
+            ),
+          ),
+          buatElemen(
+            'div',
+            { class: 'stats' },
+            kotakStatistik(all.length, 'Total kegiatan', '#ebe3f7', '#7459a8'),
+            kotakStatistik(hitungPerStatus(0), 'Belum berjalan', '#fde6d8', '#b46a3c'),
+            kotakStatistik(hitungPerStatus(1), 'Sedang berjalan', '#dbe8fb', '#4d74b0'),
+            kotakStatistik(hitungPerStatus(2), 'Sudah berjalan', '#d9f1e6', '#3b8a67'),
+          ),
+          tampilProfil && panelProfil(),
+          tampilLaporan && panelLaporan(),
+          buatElemen(
+            'div',
+            { class: 'tabs' },
+            [
+              ['semua', 'Semua'],
+              ['belum', 'Belum berjalan'],
+              ['berjalan', 'Sedang berjalan'],
+              ['selesai', 'Sudah berjalan'],
+            ].map(([k, l]) =>
+              buatElemen(
+                'button',
+                {
+                  class: tab === k ? 'on' : '',
+                  onclick: () => {
+                    tab = k;
+                    gambarUlang();
+                  },
+                },
+                l,
+              ),
+            ),
+          ),
+          tampilForm && formKegiatanBaru(),
+          list.length ? list.map(kartuKegiatan) : buatElemen('div', { class: 'card mu' }, 'Belum ada kegiatan.'),
+        );
+      }
 
-if (API_URL.startsWith('GANTI')) mount(h('div', {class: 'card'}, 'Isi API_URL di index.html dengan URL Web App Apps Script (lihat README).'));
-else { load(); setInterval(refresh, 15000); }
-</script>
-</body>
+      if (API_URL.startsWith('GANTI'))
+        tampilkan(
+          buatElemen(
+            'div',
+            { class: 'card' },
+            'Isi API_URL di index.html dengan URL Web App Apps Script (lihat README).',
+          ),
+        );
+      else {
+        muatData();
+        setInterval(segarkanData, 15000);
+      }
+    </script>
+  </body>
 </html>
