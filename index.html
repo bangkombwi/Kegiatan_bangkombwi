@@ -325,6 +325,22 @@
         background: #eef1f7;
         color: #6b7690;
       }
+      .ringkas h2 {
+        margin-bottom: 4px;
+      }
+      .kesiapan {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .kesiapan .bar {
+        flex: 1;
+        margin: 0;
+      }
+      .kesiapan b {
+        white-space: nowrap;
+      }
       select {
         min-height: 40px;
         max-width: 100%;
@@ -425,7 +441,9 @@
         komentarTerbuka = {},
         kataCari = '',
         urutan = 'tanggalNaik',
-        halaman = 1;
+        halaman = 1,
+        kegiatanDetailId = null,
+        posisiGulirDaftar = 0;
       const BATAS_PER_HALAMAN = 10;
       const OPSI_URUTAN = [
         ['tanggalNaik', 'Tanggal: terdekat dulu'],
@@ -593,9 +611,55 @@
       const NAMA_STATUS = ['Belum berjalan', 'Sedang berjalan', 'Sudah berjalan'];
       const lencanaStatus = k => buatElemen('span', { class: 'badge b' + hitungStatus(k).status }, NAMA_STATUS[hitungStatus(k).status]);
 
+      const NAMA_BULAN = Array.from({ length: 12 }, (_, i) =>
+        new Date(2000, i, 1).toLocaleDateString('id-ID', { month: 'long' }),
+      );
+      // Periode laporan yang dipilih: semua | kegiatan (satu kegiatan) | bulan (bulan + tahun) | tahun.
+      let periodeLaporan = { jenis: 'semua', kegiatanId: '', bulan: '', tahun: '' };
+      // Mengisi nilai awal periode (bulan dan tahun ini, kegiatan pertama) dan memperbaiki pilihan yang sudah tidak berlaku.
+      function normalisasiPeriode() {
+        const sekarang = new Date();
+        if (!periodeLaporan.tahun) periodeLaporan.tahun = String(sekarang.getFullYear());
+        if (!periodeLaporan.bulan) periodeLaporan.bulan = String(sekarang.getMonth() + 1).padStart(2, '0');
+        if (!data.kegiatan.some(k => k.id === periodeLaporan.kegiatanId))
+          periodeLaporan.kegiatanId = data.kegiatan.length ? data.kegiatan[0].id : '';
+      }
+      // Daftar kegiatan yang masuk ke laporan sesuai periode terpilih. Kegiatan tanpa tanggal tidak ikut periode bulan/tahun.
+      function kegiatanUntukLaporan() {
+        normalisasiPeriode();
+        const p = periodeLaporan;
+        if (p.jenis === 'kegiatan') return data.kegiatan.filter(k => k.id === p.kegiatanId);
+        if (p.jenis === 'bulan') return data.kegiatan.filter(k => (k.tanggal || '').slice(0, 7) === p.tahun + '-' + p.bulan);
+        if (p.jenis === 'tahun') return data.kegiatan.filter(k => (k.tanggal || '').slice(0, 4) === p.tahun);
+        return data.kegiatan;
+      }
+      // Nama periode untuk judul laporan, mis. "Desember 2026" atau "Tahun 2026".
+      function labelPeriode() {
+        normalisasiPeriode();
+        const p = periodeLaporan;
+        if (p.jenis === 'kegiatan') {
+          const k = data.kegiatan.find(x => x.id === p.kegiatanId);
+          return 'Kegiatan: ' + (k ? k.judul : '-');
+        }
+        if (p.jenis === 'bulan') return NAMA_BULAN[Number(p.bulan) - 1] + ' ' + p.tahun;
+        if (p.jenis === 'tahun') return 'Tahun ' + p.tahun;
+        return 'Semua kegiatan';
+      }
+      // Bagian nama file yang menandai periode, mis. "2026-12", "2026", atau "semua".
+      function kodePeriode() {
+        const p = periodeLaporan;
+        if (p.jenis === 'bulan') return p.tahun + '-' + p.bulan;
+        if (p.jenis === 'tahun') return p.tahun;
+        if (p.jenis === 'kegiatan') {
+          const k = data.kegiatan.find(x => x.id === p.kegiatanId);
+          return (k ? k.judul : 'kegiatan').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'kegiatan';
+        }
+        return 'semua';
+      }
+
       // Menyusun dokumen HTML laporan yang berdiri sendiri; bila auto = true, dialog cetak langsung terbuka saat halaman dimuat.
       function buatHtmlLaporan(auto) {
-        const all = data.kegiatan
+        const all = kegiatanUntukLaporan()
           .map(k => ({ k, ...hitungStatus(k) }))
           .sort((a, b) => (a.k.tanggal || '9999').localeCompare(b.k.tanggal || '9999'));
         const run = all.filter(x => x.status > 0),
@@ -616,7 +680,7 @@ h3{margin:0 0 4px;font-size:15px}.mt{color:#8a94a8;margin:2px 0}.bd{font-size:11
 table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #edf1f8;vertical-align:top}th{background:#f1f5fb}
 .sum{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.sum div{background:#fff;border:1px solid #e6ebf4;border-radius:12px;padding:8px 14px}
 @media print{body{background:#fff;padding:0}}</style></head><body><div class="w">
-<h1>Laporan Kegiatan</h1><div class="mt">Dicetak ${escapeHtml(tgl)} oleh ${escapeHtml(penggunaAktif.nama)} (NIP ${escapeHtml(penggunaAktif.nip)})</div>
+<h1>Laporan Kegiatan</h1><div class="mt">Periode: <b>${escapeHtml(labelPeriode())}</b></div><div class="mt">Dicetak ${escapeHtml(tgl)} oleh ${escapeHtml(penggunaAktif.nama)} (NIP ${escapeHtml(penggunaAktif.nip)})</div>
 <div class="sum"><div>Total: <b>${all.length}</b></div><div>Sudah berjalan: <b>${run.length}</b></div><div>Belum berjalan: <b>${not.length}</b></div><div>Sedang berjalan (hari ini): <b>${all.filter(x => x.status === 1).length}</b></div></div>
 <h2 class="s1">Kegiatan yang sudah berjalan (${run.length})</h2>${run.length ? run.map(htmlItemKegiatan).join('') : '<p class="mt">Belum ada.</p>'}
 <h2 class="s0">Kegiatan yang belum berjalan (${not.length})</h2>${not.length ? not.map(htmlItemKegiatan).join('') : '<p class="mt">Tidak ada.</p>'}
@@ -663,7 +727,7 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}th,td{te
             'Komentar',
           ],
         ];
-        data.kegiatan.forEach(k => {
+        kegiatanUntukLaporan().forEach(k => {
           const s = hitungStatus(k);
           if (!s.jumlahTugas) r.push([k.judul, NAMA_STATUS[s.status], k.tanggal, k.lokasi, '', '', '', '', '', '']);
           s.daftarTugas.forEach(t =>
@@ -682,12 +746,54 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}th,td{te
           );
         });
         unduhFile(
-          'laporan-kegiatan-' + tanggalUntukNamaFile() + '.csv',
+          'laporan-kegiatan-' + kodePeriode() + '-' + tanggalUntukNamaFile() + '.csv',
           '\ufeff' + r.map(a => a.map(kutipCsv).join(',')).join('\n'),
           'text/csv;charset=utf-8',
         );
       }
+      // Panel laporan: pilih periode (semua / per kegiatan / per bulan / per tahun), lalu unduh atau cetak laporan periode itu.
       function panelLaporan() {
+        normalisasiPeriode();
+        const p = periodeLaporan;
+        const pilih = (kunci, opsi, label) =>
+          buatElemen(
+            'select',
+            {
+              'aria-label': label,
+              onchange: e => {
+                p[kunci] = e.target.value;
+                gambarUlang();
+              },
+            },
+            opsi.map(([nilai, teks]) => buatElemen('option', { value: nilai, selected: nilai === p[kunci] }, teks)),
+          );
+        const kumpulanTahun = new Set([String(new Date().getFullYear()), p.tahun]);
+        data.kegiatan.forEach(k => k.tanggal && kumpulanTahun.add(k.tanggal.slice(0, 4)));
+        const opsiTahun = [...kumpulanTahun].sort().reverse().map(t => [t, t]);
+        const opsiKegiatan = [...data.kegiatan]
+          .sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''))
+          .map(k => [k.id, k.judul + (k.tanggal ? ' (' + k.tanggal + ')' : '')]);
+        const kontrol = [
+          pilih(
+            'jenis',
+            [
+              ['semua', 'Semua kegiatan'],
+              ['kegiatan', 'Per kegiatan'],
+              ['bulan', 'Per bulan'],
+              ['tahun', 'Per tahun'],
+            ],
+            'Jenis periode',
+          ),
+        ];
+        if (p.jenis === 'kegiatan') kontrol.push(pilih('kegiatanId', opsiKegiatan, 'Pilih kegiatan'));
+        if (p.jenis === 'bulan')
+          kontrol.push(
+            pilih('bulan', NAMA_BULAN.map((n, i) => [String(i + 1).padStart(2, '0'), n]), 'Bulan'),
+            pilih('tahun', opsiTahun, 'Tahun'),
+          );
+        if (p.jenis === 'tahun') kontrol.push(pilih('tahun', opsiTahun, 'Tahun'));
+        const jumlah = kegiatanUntukLaporan().length;
+        const kosong = jumlah === 0;
         return buatElemen(
           'div',
           { class: 'card' },
@@ -695,7 +801,13 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}th,td{te
           buatElemen(
             'p',
             { class: 'mu' },
-            'Status mengikuti tanggal kegiatan: sudah berjalan (tanggal hari ini atau lewat) dan belum berjalan (tanggal akan datang atau belum ditentukan), lengkap dengan tugas dan nama pengerjanya.',
+            'Pilih periode laporan. Status mengikuti tanggal kegiatan: sudah berjalan (tanggal hari ini atau lewat) dan belum berjalan (tanggal akan datang atau belum ditentukan), lengkap dengan tugas dan nama pengerjanya.',
+          ),
+          buatElemen('div', { class: 'baris-aksi', style: 'margin-bottom:8px' }, kontrol),
+          buatElemen(
+            'p',
+            { class: 'mu' },
+            jumlah + ' kegiatan pada periode: ' + labelPeriode() + (p.jenis === 'bulan' || p.jenis === 'tahun' ? '. Kegiatan tanpa tanggal tidak ikut dalam periode ini.' : '.'),
           ),
           buatElemen(
             'div',
@@ -704,17 +816,18 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}th,td{te
               'button',
               {
                 class: 'm',
+                disabled: kosong,
                 onclick: () =>
                   unduhFile(
-                    'laporan-kegiatan-' + tanggalUntukNamaFile() + '.html',
+                    'laporan-kegiatan-' + kodePeriode() + '-' + tanggalUntukNamaFile() + '.html',
                     buatHtmlLaporan(),
                     'text/html;charset=utf-8',
                   ),
               },
               '⬇ Unduh (HTML)',
             ),
-            buatElemen('button', { class: 'p', onclick: cetakLaporan }, '🖨 Cetak / Simpan PDF'),
-            buatElemen('button', { class: 'l', onclick: unduhLaporanCsv }, '⬇ Excel/Sheets (CSV)'),
+            buatElemen('button', { class: 'p', disabled: kosong, onclick: cetakLaporan }, '🖨 Cetak / Simpan PDF'),
+            buatElemen('button', { class: 'l', disabled: kosong, onclick: unduhLaporanCsv }, '⬇ Excel/Sheets (CSV)'),
             buatElemen(
               'button',
               {
@@ -1091,6 +1204,40 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}th,td{te
         );
       }
 
+      // Kartu ringkas di halaman awal: hanya nama, waktu, lokasi, dan persentase kesiapan (tugas selesai / seluruh tugas).
+      function kartuRingkas(k) {
+        const tugasKegiatan = data.tugas.filter(x => x.kegiatanId === k.id),
+          selesai = tugasKegiatan.filter(x => x.selesai).length,
+          persen = tugasKegiatan.length ? Math.round((selesai / tugasKegiatan.length) * 100) : 0;
+        return buatElemen(
+          'div',
+          { class: 'card ringkas' },
+          buatElemen('h2', {}, k.judul),
+          buatElemen('div', { class: 'mu' }, '📅 ' + formatTanggal(k.tanggal)),
+          buatElemen('div', { class: 'mu' }, '📍 ' + (k.lokasi || 'Lokasi belum ditentukan')),
+          buatElemen(
+            'div',
+            { class: 'kesiapan' },
+            buatElemen('div', { class: 'bar' }, buatElemen('i', { style: 'width:' + persen + '%' })),
+            buatElemen('b', {}, persen + '% siap'),
+            buatElemen('button', { class: 'p', onclick: () => bukaDetail(k.id) }, 'Detail'),
+          ),
+        );
+      }
+      // Membuka halaman rincian sebuah kegiatan; posisi gulir daftar disimpan agar bisa dikembalikan.
+      function bukaDetail(id) {
+        posisiGulirDaftar = window.scrollY;
+        kegiatanDetailId = id;
+        gambarUlang();
+        window.scrollTo(0, 0);
+      }
+      // Kembali dari rincian ke daftar kegiatan pada posisi gulir semula.
+      function tutupDetail() {
+        kegiatanDetailId = null;
+        gambarUlang();
+        window.scrollTo(0, posisiGulirDaftar);
+      }
+
       // Membuat kartu satu kegiatan (progres dan daftar tugas). Tombol hapus dan kolom tambah tugas hanya untuk pemilik kegiatan.
       function kartuKegiatan(k) {
         const own = !!k.milik,
@@ -1326,6 +1473,8 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}th,td{te
         window.scrollTo(0, y);
       }
       function tampilkanHalamanUtama() {
+        const kegiatanDetail = kegiatanDetailId && data.kegiatan.find(k => k.id === kegiatanDetailId);
+        if (kegiatanDetailId && !kegiatanDetail) kegiatanDetailId = null; // kegiatan sudah dihapus, kembali ke daftar
         const all = data.kegiatan.map(k => ({ k, ...hitungStatus(k) })),
           hitungPerStatus = i => all.filter(x => x.status === i).length;
         // Wadah daftar diisi ulang sendiri saat mencari/mengurutkan/pindah halaman, sehingga kolom cari tidak ikut terhapus dan fokusnya tetap.
@@ -1377,7 +1526,7 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}th,td{te
                 );
                 bulanSebelumnya = bulan;
               }
-              isi.push(kartuKegiatan(x.k));
+              isi.push(kartuRingkas(x.k));
             });
             if (totalHalaman > 1) {
               const pindah = n => {
@@ -1459,6 +1608,7 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}th,td{te
                       tampilLaporan = false;
                       tampilForm = false;
                       komentarTerbuka = {};
+                      kegiatanDetailId = null;
                       profil = null;
                       gambarUlang();
                     },
@@ -1489,6 +1639,7 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}th,td{te
                   class: 'p',
                   onclick: () => {
                     tampilForm = true;
+                    kegiatanDetailId = null;
                     gambarUlang();
                   },
                 },
@@ -1496,7 +1647,8 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}th,td{te
               ),
             ),
           ),
-          buatElemen(
+          !kegiatanDetail &&
+            buatElemen(
             'div',
             { class: 'stats' },
             kotakStatistik(all.length, 'Total kegiatan', '#ebe3f7', '#7459a8'),
@@ -1506,7 +1658,8 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}th,td{te
           ),
           tampilProfil && panelProfil(),
           tampilLaporan && panelLaporan(),
-          buatElemen(
+          !kegiatanDetail &&
+            buatElemen(
             'div',
             { class: 'tabs' },
             [
@@ -1529,9 +1682,16 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}th,td{te
               ),
             ),
           ),
-          tampilForm && formKegiatanBaru(),
-          alatCari,
-          wadahDaftar,
+          !kegiatanDetail && tampilForm && formKegiatanBaru(),
+          !kegiatanDetail && alatCari,
+          !kegiatanDetail && wadahDaftar,
+          kegiatanDetail &&
+            buatElemen(
+              'button',
+              { class: 'p', style: 'margin-bottom:12px', onclick: tutupDetail },
+              '← Kembali ke daftar',
+            ),
+          kegiatanDetail && kartuKegiatan(kegiatanDetail),
         );
       }
 
